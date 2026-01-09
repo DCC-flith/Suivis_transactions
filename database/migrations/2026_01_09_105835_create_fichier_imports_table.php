@@ -16,6 +16,7 @@ return new class extends Migration {
             $table->string('nom_fichier');
             $table->string('chemin_fichier');
             $table->date('date_import');
+            $table->json('metadata')->nullable();
             $table->integer('nb_lignes_total')->default(0);
             $table->integer('nb_lignes_importees')->default(0);
             $table->integer('nb_lignes_rejetees')->default(0);

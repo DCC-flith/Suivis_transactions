@@ -18,13 +18,15 @@ class FichierImport extends Model
         'statut',
         'erreurs',
         'date_debut',
-        'date_fin'
+        'date_fin',
+        'metadata'
     ];
 
     protected $casts = [
         'date_import' => 'date',
         'date_debut' => 'datetime',
         'date_fin' => 'datetime',
+        'metadata' => 'array',
     ];
 
     public function partenaire(): BelongsTo
