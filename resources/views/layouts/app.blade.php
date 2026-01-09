@@ -208,10 +208,10 @@
             <div class="top-bar d-flex justify-content-between align-items-center">
                 <div>
                     <h2 class="page-title">@yield('page-title', 'Dashboard')</h2>
-                    <small class="text-muted">
+                    {{-- <small class="text-muted">
                         <i class="far fa-calendar-alt me-1"></i>
                         <span id="current-date"></span>
-                    </small>
+                    </small> --}}
                 </div>
 
                 <div class="user-info">
