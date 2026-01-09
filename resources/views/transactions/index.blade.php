@@ -5,11 +5,11 @@
 
 @section('content')
     <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
             <h5 class="mb-0"><i class="fas fa-exchange-alt me-2"></i>Liste des transactions</h5>
             <div>
                 <a href="{{ route('transactions.export', request()->all()) }}" class="btn btn-success btn-sm">
-                    <i class="fas fa-file-excel me-1"></i>Exporter CSV
+                    <i class="fas fa-file-excel me-1"></i><span class="d-none d-sm-inline">Exporter</span> CSV
                 </a>
             </div>
         </div>
@@ -17,7 +17,7 @@
             <!-- Filtres -->
             <form method="GET" action="{{ route('transactions.index') }}" class="mb-4">
                 <div class="row g-3">
-                    <div class="col-md-3">
+                    <div class="col-md-3 col-sm-6">
                         <label class="form-label">Partenaire</label>
                         <select name="partenaire_id" class="form-select">
                             <option value="">Tous les partenaires</option>
@@ -29,7 +29,7 @@
                         </select>
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-md-2 col-sm-6">
                         <label class="form-label">Statut</label>
                         <select name="statut" class="form-select">
                             <option value="">Tous</option>
@@ -39,22 +39,22 @@
                         </select>
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-md-2 col-sm-6">
                         <label class="form-label">Date début</label>
                         <input type="date" name="date_debut" class="form-control" value="{{ request('date_debut') }}">
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-md-2 col-sm-6">
                         <label class="form-label">Date fin</label>
                         <input type="date" name="date_fin" class="form-control" value="{{ request('date_fin') }}">
                     </div>
 
-                    <div class="col-md-2">
+                    <div class="col-md-2 col-sm-6">
                         <label class="form-label">N° Compteur</label>
                         <input type="text" name="numero_compteur" class="form-control" placeholder="Numéro" value="{{ request('numero_compteur') }}">
                     </div>
 
-                    <div class="col-md-1 d-flex align-items-end">
+                    <div class="col-md-1 col-sm-6 d-flex align-items-end">
                         <button type="submit" class="btn btn-primary w-100">
                             <i class="fas fa-search"></i>
                         </button>
@@ -140,8 +140,8 @@
             </div>
 
             <!-- Pagination -->
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                <div class="text-muted">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-3 gap-2">
+                <div class="text-muted small">
                     Affichage de {{ $transactions->firstItem() ?? 0 }} à {{ $transactions->lastItem() ?? 0 }}
                     sur {{ $transactions->total() }} transactions
                 </div>

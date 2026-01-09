@@ -154,12 +154,145 @@
                 justify-content: center;
                 font-weight: bold;
             }
+
+            .toggle-sidebar {
+                display: none;
+                position: fixed;
+                top: 15px;
+                left: 15px;
+                background: var(--ceet-primary);
+                color: white;
+                border: none;
+                border-radius: 8px;
+                padding: 10px 15px;
+                z-index: 1100;
+                cursor: pointer;
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            }
+
+            .toggle-sidebar i {
+                font-size: 1.2rem;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+            }
+
+            /* Responsive pour tablettes */
+            @media (max-width: 992px) {
+                :root {
+                    --sidebar-width: 220px;
+                }
+
+                .content-wrapper {
+                    padding: 0 20px 20px;
+                }
+
+                .top-bar {
+                    padding: 15px 20px;
+                }
+            }
+
+            /* Responsive pour mobiles */
+            @media (max-width: 768px) {
+                .toggle-sidebar {
+                    display: block;
+                }
+
+                .sidebar {
+                    transform: translateX(-100%);
+                    transition: transform 0.3s ease-in-out;
+                    width: 280px;
+                }
+
+                .sidebar.active {
+                    transform: translateX(0);
+                }
+
+                .sidebar-overlay.active {
+                    display: block;
+                }
+
+                .main-content {
+                    margin-left: 0;
+                }
+
+                .top-bar {
+                    padding: 15px 60px 15px 60px;
+                }
+
+                .page-title {
+                    font-size: 1.5rem;
+                }
+
+                .user-info {
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 5px;
+                }
+
+                .user-info>div:last-child {
+                    display: none;
+                }
+
+                .content-wrapper {
+                    padding: 0 15px 15px;
+                }
+
+                .card {
+                    margin-bottom: 15px;
+                }
+
+                .table-responsive {
+                    font-size: 0.9rem;
+                }
+            }
+
+            /* Responsive pour petits mobiles */
+            @media (max-width: 576px) {
+                .page-title {
+                    font-size: 1.25rem;
+                }
+
+                .top-bar {
+                    padding: 10px 60px 10px 60px;
+                }
+
+                .card-header {
+                    padding: 12px 15px;
+                    font-size: 0.95rem;
+                }
+
+                .btn {
+                    padding: 8px 12px;
+                    font-size: 0.9rem;
+                }
+
+                .sidebar {
+                    width: 100%;
+                }
+            }
         </style>
     </head>
 
     <body>
+        <!-- Bouton de toggle pour mobile -->
+        <button id="toggle-sidebar" class="toggle-sidebar">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Overlay pour fermer le menu sur mobile -->
+        <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
         <!-- Sidebar -->
-        <div class="sidebar">
+        <div id="sidebar" class="sidebar">
             <div class="logo">
                 <h4><i class="fas fa-bolt"></i> CEET</h4>
                 <small>Suivi des transactions</small>
@@ -275,6 +408,47 @@
                     bsAlert.close();
                 });
             }, 5000);
+
+            // Gestion du menu mobile
+            document.addEventListener('DOMContentLoaded', function() {
+                const toggleButton = document.getElementById('toggle-sidebar');
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebar-overlay');
+                const navLinks = sidebar.querySelectorAll('.nav-link');
+
+                // Toggle sidebar
+                function toggleSidebar() {
+                    sidebar.classList.toggle('active');
+                    overlay.classList.toggle('active');
+                }
+
+                // Ouvrir/fermer avec le bouton
+                if (toggleButton) {
+                    toggleButton.addEventListener('click', toggleSidebar);
+                }
+
+                // Fermer avec l'overlay
+                if (overlay) {
+                    overlay.addEventListener('click', toggleSidebar);
+                }
+
+                // Fermer après clic sur un lien (mobile)
+                navLinks.forEach(link => {
+                    link.addEventListener('click', function() {
+                        if (window.innerWidth <= 768) {
+                            sidebar.classList.remove('active');
+                            overlay.classList.remove('active');
+                        }
+                    });
+                });
+
+                // Fermer avec la touche Escape
+                document.addEventListener('keydown', function(e) {
+                    if (e.key === 'Escape' && sidebar.classList.contains('active')) {
+                        toggleSidebar();
+                    }
+                });
+            });
         </script>
 
         @stack('scripts')

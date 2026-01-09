@@ -238,6 +238,68 @@
             .login-card {
                 animation: fadeInUp 0.6s ease-out;
             }
+
+            /* Responsive Design */
+            @media (max-width: 576px) {
+                .login-container {
+                    padding: 15px;
+                }
+
+                .login-header {
+                    padding: 30px 20px;
+                }
+
+                .logo-icon {
+                    width: 60px;
+                    height: 60px;
+                }
+
+                .logo-icon i {
+                    font-size: 30px;
+                }
+
+                .login-header h2 {
+                    font-size: 24px;
+                }
+
+                .login-header p {
+                    font-size: 13px;
+                }
+
+                .login-body {
+                    padding: 40px 25px 30px;
+                }
+
+                .form-control {
+                    padding: 10px 12px;
+                    font-size: 14px;
+                }
+
+                .btn-login {
+                    padding: 12px;
+                    font-size: 15px;
+                }
+
+                body::before,
+                body::after {
+                    display: none;
+                }
+
+                .d-flex.justify-content-between {
+                    flex-direction: column;
+                    gap: 10px;
+                }
+
+                .form-check {
+                    margin-bottom: 5px;
+                }
+            }
+
+            @media (max-width: 768px) {
+                .login-container {
+                    max-width: 90%;
+                }
+            }
         </style>
     </head>
 
