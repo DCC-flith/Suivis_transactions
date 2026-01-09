@@ -11,6 +11,7 @@ class Client extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'reference',
         'numero_compteur',
         'nom',
         'telephone',

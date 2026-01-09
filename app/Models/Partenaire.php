@@ -12,9 +12,11 @@ class Partenaire extends Model
 
     protected $fillable = [
         'code',
+        'numero_caisse',
         'nom',
         'type',
         'email',
+        'mot_de_passe',
         'telephone',
         'contact_nom',
         'actif'
@@ -22,6 +24,10 @@ class Partenaire extends Model
 
     protected $casts = [
         'actif' => 'boolean',
+    ];
+
+    protected $hidden = [
+        'mot_de_passe',
     ];
 
     public function transactions(): HasMany
