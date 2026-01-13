@@ -109,10 +109,10 @@ class RapportController extends Controller
         $transactions = $query->orderBy('date_transaction', 'desc')->get();
 
         // Statistiques par jour
-        $statsParJour = Transaction::selectRaw('DATE(date_transaction) as date, COUNT(*) as total,
-                SUM(CASE WHEN statut = "reussie" THEN 1 ELSE 0 END) as reussies,
-                SUM(CASE WHEN statut = "echouee" THEN 1 ELSE 0 END) as echouees,
-                SUM(CASE WHEN statut = "reussie" THEN montant ELSE 0 END) as montant')
+        $statsParJour = Transaction::selectRaw("DATE(date_transaction) as date, COUNT(*) as total,
+                SUM(CASE WHEN statut = 'reussie' THEN 1 ELSE 0 END) as reussies,
+                SUM(CASE WHEN statut = 'echouee' THEN 1 ELSE 0 END) as echouees,
+                SUM(CASE WHEN statut = 'reussie' THEN montant ELSE 0 END) as montant")
             ->whereBetween('date_transaction', [$rapport->date_debut, $rapport->date_fin])
             ->when($rapport->partenaire_id, function ($q) use ($rapport) {
                 return $q->where('partenaire_id', $rapport->partenaire_id);

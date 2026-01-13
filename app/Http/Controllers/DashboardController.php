@@ -35,9 +35,9 @@ class DashboardController extends Controller
             ->select(
                 'partenaire_id',
                 DB::raw('count(*) as total'),
-                DB::raw('sum(case when statut = "reussie" then 1 else 0 end) as reussies'),
-                DB::raw('sum(case when statut = "echouee" then 1 else 0 end) as echouees'),
-                DB::raw('sum(case when statut = "reussie" then montant else 0 end) as montant_total')
+                DB::raw("sum(case when statut = 'reussie' then 1 else 0 end) as reussies"),
+                DB::raw("sum(case when statut = 'echouee' then 1 else 0 end) as echouees"),
+                DB::raw("sum(case when statut = 'reussie' then montant else 0 end) as montant_total")
             )
             ->groupBy('partenaire_id')
             ->get();
@@ -73,4 +73,3 @@ class DashboardController extends Controller
         ));
     }
 }
-

@@ -4,16 +4,90 @@
 @section('page-title', 'Tableau de bord')
 
 @section('content')
+    <style>
+        /* Stat Cards */
+        .stat-card {
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card .card-body {
+            padding: 25px;
+        }
+
+        .stat-card h6 {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        /* Charts */
+        #chartTransactions,
+        #chartTaux {
+            height: 300px !important;
+        }
+
+        /* Table */
+        .table-hover tbody tr:hover {
+            background-color: rgba(220, 53, 69, 0.05);
+        }
+
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table th {
+            font-weight: 600;
+            color: #495057;
+            border-bottom: 2px solid #dee2e6;
+            padding: 15px;
+        }
+
+        .table td {
+            padding: 15px;
+            vertical-align: middle;
+        }
+
+        /* Alerts */
+        .alert {
+            border-radius: 8px;
+            border: none;
+            padding: 15px;
+            margin-bottom: 12px;
+        }
+
+        /* Card headers */
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid #e9ecef;
+            padding: 20px 25px;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+    </style>
     <div class="row">
         <!-- Statistiques du jour précédent -->
         <div class="col-12 mb-4">
-            <h5 class="mb-3">
+            <h5 class="mb-0">
                 <i class="fas fa-chart-line me-2"></i>
                 Statistiques du {{ now()->subDay()->format('d/m/Y') }}
             </h5>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-3 mb-4">
             <div class="card stat-card bg-primary text-white">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
@@ -29,7 +103,7 @@
             </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-3 mb-4">
             <div class="card stat-card bg-success text-white">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
@@ -45,7 +119,7 @@
             </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-3 mb-4">
             <div class="card stat-card bg-danger text-white">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
@@ -61,7 +135,7 @@
             </div>
         </div>
 
-        <div class="col-md-3">
+        <div class="col-md-3 mb-4">
             <div class="card stat-card bg-info text-white">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
@@ -78,45 +152,45 @@
         </div>
     </div>
 
-    <div class="row mt-4">
+    <div class="row g-4">
         <!-- Graphique des 7 derniers jours -->
         <div class="col-md-8">
-            <div class="card">
+            <div class="card h-100">
                 <div class="card-header">
                     <h5 class="mb-0"><i class="fas fa-chart-area me-2"></i>Évolution des 7 derniers jours</h5>
                 </div>
                 <div class="card-body">
-                    <canvas id="chartTransactions" height="80"></canvas>
+                    <canvas id="chartTransactions"></canvas>
                 </div>
             </div>
         </div>
 
         <!-- Taux de réussite -->
         <div class="col-md-4">
-            <div class="card">
+            <div class="card h-100">
                 <div class="card-header">
                     <h5 class="mb-0"><i class="fas fa-percentage me-2"></i>Taux de réussite</h5>
                 </div>
-                <div class="card-body text-center">
-                    <canvas id="chartTaux" height="200"></canvas>
+                <div class="card-body text-center d-flex flex-column justify-content-center">
+                    <canvas id="chartTaux"></canvas>
                     <h2 class="mb-0 mt-3">{{ $statsHier['taux_reussite'] }}%</h2>
-                    <p class="text-muted">Jour précédent</p>
+                    <p class="text-muted mb-0">Jour précédent</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="row mt-4">
+    <div class="row g-4 mt-4">
         <!-- Transactions par partenaire -->
         <div class="col-md-7">
-            <div class="card">
+            <div class="card h-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="fas fa-handshake me-2"></i>Transactions par partenaire</h5>
                     <span class="badge bg-secondary">{{ now()->subDay()->format('d/m/Y') }}</span>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table-hover table">
+                        <table class="table table-hover">
                             <thead>
                                 <tr>
                                     <th>Partenaire</th>
@@ -149,8 +223,12 @@
                                         </td>
                                         <td class="text-center">
                                             @php
-                                                $taux = $stat->total > 0 ? round(($stat->reussies / $stat->total) * 100, 1) : 0;
-                                                $badgeClass = $taux >= 90 ? 'success' : ($taux >= 70 ? 'warning' : 'danger');
+                                                $taux =
+                                                    $stat->total > 0
+                                                        ? round(($stat->reussies / $stat->total) * 100, 1)
+                                                        : 0;
+                                                $badgeClass =
+                                                    $taux >= 90 ? 'success' : ($taux >= 70 ? 'warning' : 'danger');
                                             @endphp
                                             <span class="badge bg-{{ $badgeClass }}">{{ $taux }}%</span>
                                         </td>
@@ -172,31 +250,34 @@
 
         <!-- Alertes récentes -->
         <div class="col-md-5">
-            <div class="card">
+            <div class="card h-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="fas fa-bell me-2"></i>Alertes récentes</h5>
                     <a href="{{ route('alertes.index') }}" class="btn btn-sm btn-outline-primary">
                         Voir tout
                     </a>
                 </div>
-                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
-                    @forelse($alertes as $alerte)
-                        <div class="alert alert-{{ $alerte->priorite === 'haute' ? 'danger' : ($alerte->priorite === 'moyenne' ? 'warning' : 'info') }} mb-2">
-                            <div class="d-flex justify-content-between">
-                                <strong>{{ $alerte->titre }}</strong>
-                                <small>{{ $alerte->date_alerte->diffForHumans() }}</small>
+                <div class="card-body">
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        @forelse($alertes as $alerte)
+                            <div
+                                class="alert alert-{{ $alerte->priorite === 'haute' ? 'danger' : ($alerte->priorite === 'moyenne' ? 'warning' : 'info') }}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <strong>{{ $alerte->titre }}</strong>
+                                    <small>{{ $alerte->date_alerte->diffForHumans() }}</small>
+                                </div>
+                                <small>{{ $alerte->message }}</small>
+                                @if ($alerte->partenaire)
+                                    <br><small class="text-muted">{{ $alerte->partenaire->nom }}</small>
+                                @endif
                             </div>
-                            <small>{{ $alerte->message }}</small>
-                            @if ($alerte->partenaire)
-                                <br><small class="text-muted">{{ $alerte->partenaire->nom }}</small>
-                            @endif
-                        </div>
-                    @empty
-                        <div class="text-muted py-4 text-center">
-                            <i class="fas fa-check-circle fa-2x mb-2"></i>
-                            <p>Aucune alerte</p>
-                        </div>
-                    @endforelse
+                        @empty
+                            <div class="text-muted py-5 text-center">
+                                <i class="fas fa-check-circle fa-2x mb-2"></i>
+                                <p class="mb-0">Aucune alerte</p>
+                            </div>
+                        @endforelse
+                    </div>
                 </div>
             </div>
         </div>
