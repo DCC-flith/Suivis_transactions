@@ -21,6 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -44,5 +45,46 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Vérifie si l'utilisateur a le rôle spécifié
+     *
+     * @param string $role
+     * @return bool
+     */
+    public function hasRole(string $role): bool
+    {
+        return $this->role === $role;
+    }
+
+    /**
+     * Vérifie si l'utilisateur est un administrateur
+     *
+     * @return bool
+     */
+    public function isAdmin(): bool
+    {
+        return $this->hasRole('admin');
+    }
+
+    /**
+     * Vérifie si l'utilisateur est un partenaire
+     *
+     * @return bool
+     */
+    public function isPartenaire(): bool
+    {
+        return $this->hasRole('partenaire');
+    }
+
+    /**
+     * Vérifie si l'utilisateur est un gestionnaire
+     *
+     * @return bool
+     */
+    public function isGestionnaire(): bool
+    {
+        return $this->hasRole('gestionnaire');
     }
 }

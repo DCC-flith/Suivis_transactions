@@ -23,7 +23,7 @@
                 <div class="row mb-4">
                     <div class="col-md-3">
                         <strong>Type :</strong><br>
-                        <span class="badge bg-primary">{{ ucfirst($rapport->type) }}</span>
+                        <span class="badge" style="background-color: #E81717; color: white;">{{ ucfirst($rapport->type) }}</span>
                     </div>
                     <div class="col-md-3">
                         <strong>Période :</strong><br>
@@ -46,7 +46,7 @@
                 <!-- Statistiques principales -->
                 <div class="row mb-4">
                     <div class="col-md-3">
-                        <div class="card bg-primary text-white">
+                        <div class="card" style="background-color: #E81717; color: white;">
                             <div class="card-body text-center">
                                 <h6 class="text-white-50">Total Transactions</h6>
                                 <h2>{{ number_format($rapport->nb_transactions) }}</h2>

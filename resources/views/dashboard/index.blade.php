@@ -88,7 +88,7 @@
         </div>
 
         <div class="col-md-3 mb-4">
-            <div class="card stat-card bg-primary text-white">
+            <div class="card stat-card" style="background-color: #ec4e4e; color: white;">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
@@ -136,7 +136,7 @@
         </div>
 
         <div class="col-md-3 mb-4">
-            <div class="card stat-card bg-info text-white">
+            <div class="card stat-card" style="background-color: #ecc060; color: white;">
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
@@ -210,7 +210,8 @@
                                             <small class="text-muted">{{ $stat->partenaire->type }}</small>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge bg-primary">{{ number_format($stat->total) }}</span>
+                                            <span class="badge"
+                                                style="background-color: #E81717; color: white;">{{ number_format($stat->total) }}</span>
                                         </td>
                                         <td class="text-center">
                                             <span class="badge bg-success">{{ number_format($stat->reussies) }}</span>

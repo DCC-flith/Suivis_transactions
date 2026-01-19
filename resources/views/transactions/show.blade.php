@@ -91,7 +91,7 @@
                                             <tr>
                                                 <td><strong>Total transactions :</strong></td>
                                                 <td>
-                                                    <span class="badge bg-primary">{{ $transaction->client->transactions()->count() }}</span>
+                                                    <span class="badge" style="background-color: #E81717; color: white;">{{ $transaction->client->transactions()->count() }}</span>
                                                 </td>
                                             </tr>
                                         </table>

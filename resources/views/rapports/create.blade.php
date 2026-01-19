@@ -79,7 +79,7 @@
                         <a href="{{ route('rapports.index') }}" class="btn btn-secondary">
                             <i class="fas fa-arrow-left me-1"></i>Retour
                         </a>
-                        <button type="submit" class="btn btn-primary">
+                        <button type="submit" style="color: brown text-with">
                             <i class="fas fa-chart-bar me-1"></i>Générer le rapport
                         </button>
                     </div>

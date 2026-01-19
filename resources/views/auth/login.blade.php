@@ -4,8 +4,8 @@
         <!-- Logo -->
         <div style="margin-bottom: 30px;">
             <img src="/images/ceet-logo (1).png" alt="CEET Logo"
-                style="width: 80px; margin-bottom: 15px; object-fit: contain;">
-            <p style="font-size: 16px; margin: 0; opacity: 0.9;">SUIVIS DE TRANSACTIONS</p>
+                style="width: 90px; margin-bottom: 15px; object-fit: contain;">
+            <p style="font-size: 20px; margin: 0; opacity: 0.9;">SUIVIS DE TRANSACTIONS</p>
         </div>
 
         <!-- Session Status -->

@@ -6,6 +6,7 @@ use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\AlerteController;
 use App\Http\Controllers\RapportController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Authentification requise pour toutes les routes
@@ -43,9 +44,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
 
     // Profile
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Utilisateurs (réservé aux admins)
+    Route::resource('users', UserController::class)->middleware('role:admin');
 });
 
 require __DIR__ . '/auth.php';

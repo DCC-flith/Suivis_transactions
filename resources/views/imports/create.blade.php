@@ -49,7 +49,7 @@
                             <a href="{{ route('imports.index') }}" class="btn btn-secondary">
                                 <i class="fas fa-arrow-left me-1"></i>Retour
                             </a>
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-danger">
                                 <i class="fas fa-upload me-1"></i>Lancer l'import
                             </button>
                         </div>

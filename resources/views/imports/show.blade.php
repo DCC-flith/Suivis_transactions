@@ -26,7 +26,7 @@
                         </div>
                         <div class="col-md-3 col-sm-6 mb-md-0 mb-3">
                             <strong>Type :</strong><br>
-                            <span class="badge {{ $fichier->type === 'manuel' ? 'bg-primary' : 'bg-secondary' }}">
+                            <span class="badge" style="background-color: {{ $fichier->type === 'manuel' ? '#E81717' : '#6C757D' }}; color: white;">
                                 {{ ucfirst($fichier->type) }}
                             </span>
                         </div>
@@ -39,7 +39,7 @@
                     <!-- Statistiques de l'import -->
                     <div class="row mb-4">
                         <div class="col-md-3 col-sm-6 mb-3">
-                            <div class="card bg-primary text-white">
+                            <div class="card" style="background-color: #E81717; color: white;">
                                 <div class="card-body text-center">
                                     <h6 class="text-white-50">Total Lignes</h6>
                                     <h2>{{ number_format($fichier->nb_lignes) }}</h2>

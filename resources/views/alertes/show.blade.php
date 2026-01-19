@@ -37,7 +37,7 @@
                 @if($alerte->partenaire)
                 <div class="mb-3">
                     <strong>Partenaire :</strong><br>
-                    <span class="badge bg-primary">{{ $alerte->partenaire->nom }}</span>
+                    <span class="badge" style="background-color: #E81717; color: white;">{{ $alerte->partenaire->nom }}</span>
                     <small class="text-muted">{{ $alerte->partenaire->code }}</small>
                 </div>
                 @endif

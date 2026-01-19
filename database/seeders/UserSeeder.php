@@ -20,14 +20,25 @@ class UserSeeder extends Seeder
             'email' => 'admin@ceet.tg',
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
+            'role' => 'admin',
         ]);
 
-        // Créer un utilisateur de test
+        // Créer un utilisateur partenaire
         User::create([
-            'name' => 'Utilisateur Test',
-            'email' => 'test@ceet.tg',
+            'name' => 'Partenaire CEET',
+            'email' => 'partenaire@ceet.tg',
             'password' => Hash::make('password'),
             'email_verified_at' => now(),
+            'role' => 'partenaire',
+        ]);
+
+        // Créer un utilisateur gestionnaire
+        User::create([
+            'name' => 'Gestionnaire CEET',
+            'email' => 'gestionnaire@ceet.tg',
+            'password' => Hash::make('password'),
+            'email_verified_at' => now(),
+            'role' => 'gestionnaire',
         ]);
     }
 }

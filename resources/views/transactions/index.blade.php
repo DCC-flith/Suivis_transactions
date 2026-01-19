@@ -55,7 +55,7 @@
                     </div>
 
                     <div class="col-md-1 col-sm-6 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">
+                        <button type="submit" class="btn btn-danger w-100">
                             <i class="fas fa-search"></i>
                         </button>
                     </div>
