@@ -25,7 +25,9 @@ class RapportController extends Controller
         $rapports = $query->orderBy('created_at', 'desc')
             ->paginate(15);
 
-        return view('rapports.index', compact('rapports'));
+        $partenaires = Partenaire::orderBy('nom')->get();
+
+        return view('rapports.index', compact('rapports', 'partenaires'));
     }
 
     /**

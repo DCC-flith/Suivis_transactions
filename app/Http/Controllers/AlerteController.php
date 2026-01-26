@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Alerte;
 use App\Models\Partenaire;
+use Carbon\Carbon;
 
 class AlerteController extends Controller
 {
@@ -24,15 +25,27 @@ class AlerteController extends Controller
             $query->where('partenaire_id', $request->partenaire_id);
         }
 
+        if ($request->filled('date_debut') && $request->filled('date_fin')) {
+            try {
+                $debut = Carbon::parse($request->date_debut)->startOfDay();
+                $fin = Carbon::parse($request->date_fin)->endOfDay();
+                $query->whereBetween('date_alerte', [$debut, $fin]);
+            } catch (\Exception $e) {
+                // ignore invalid date formats
+            }
+        }
+
         $alertes = $query
             ->orderBy('date_alerte', 'desc')
             ->paginate(20);
 
-        $partenaires = Partenaire::where('actif', true)->get();
+        $partenaires = Partenaire::orderBy('nom')->get();
 
-        // Statistiques possibles avec les champs existants
+        // Statistiques basées sur la migration existante (pas de colonnes 'lu'/'priorite')
         $stats = [
             'total' => Alerte::count(),
+            'recentes' => Alerte::where('created_at', '>=', now()->subDay())->count(),
+            'types_count' => Alerte::select('type')->distinct()->count(),
             'par_type' => Alerte::selectRaw('type, COUNT(*) as total')
                 ->groupBy('type')
                 ->pluck('total', 'type')

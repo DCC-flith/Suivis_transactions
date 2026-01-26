@@ -36,7 +36,7 @@ class TransactionController extends Controller
             ->orderBy('date_transaction', 'desc')
             ->paginate(50);
 
-        $partenaires = Partenaire::where('actif', true)->get();
+        $partenaires = Partenaire::orderBy('nom')->get();
 
         return view('transactions.index', compact('transactions', 'partenaires'));
     }

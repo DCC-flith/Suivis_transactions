@@ -16,29 +16,21 @@
     <div class="col-md-3">
         <div class="card bg-warning text-white">
             <div class="card-body">
-                <h6 class="text-white-50">Non lues</h6>
-                <h2 class="mb-0">{{ number_format($stats['non_lues']) }}</h2>
+                <h6 class="text-white-50">Récentes (24h)</h6>
+                <h2 class="mb-0">{{ number_format($stats['recentes']) }}</h2>
             </div>
         </div>
     </div>
     <div class="col-md-3">
         <div class="card bg-danger text-white">
             <div class="card-body">
-                <h6 class="text-white-50">Haute priorité</h6>
-                <h2 class="mb-0">{{ number_format($stats['haute_priorite']) }}</h2>
+                <h6 class="text-white-50">Types</h6>
+                <h2 class="mb-0">{{ number_format($stats['types_count']) }}</h2>
             </div>
         </div>
     </div>
     <div class="col-md-3 d-flex align-items-center">
-        @if($stats['non_lues'] > 0)
-        <form action="{{ route('alertes.markAllRead') }}" method="POST" class="w-100">
-            @csrf
-            <button type="submit" class="btn btn-success w-100">
-                <i class="fas fa-check-double me-1"></i>
-                Tout marquer comme lu
-            </button>
-        </form>
-        @endif
+        <!-- Placeholder to keep layout consistent; no 'marquer lu' feature in current schema -->
     </div>
 </div>
 
@@ -69,25 +61,15 @@
                     </select>
                 </div>
 
-                <div class="col-md-3">
-                    <label class="form-label">Priorité</label>
-                    <select name="priorite" class="form-select">
-                        <option value="">Toutes les priorités</option>
-                        <option value="haute" {{ request('priorite') == 'haute' ? 'selected' : '' }}>Haute</option>
-                        <option value="moyenne" {{ request('priorite') == 'moyenne' ? 'selected' : '' }}>Moyenne</option>
-                        <option value="basse" {{ request('priorite') == 'basse' ? 'selected' : '' }}>Basse</option>
-                    </select>
+                <div class="col-md-2">
+                    <label class="form-label">Date début</label>
+                    <input type="date" name="date_debut" class="form-control" value="{{ request('date_debut') }}">
                 </div>
 
                 <div class="col-md-2">
-                    <label class="form-label">Statut</label>
-                    <select name="lu" class="form-select">
-                        <option value="">Toutes</option>
-                        <option value="non" {{ request('lu') == 'non' ? 'selected' : '' }}>Non lues</option>
-                        <option value="oui" {{ request('lu') == 'oui' ? 'selected' : '' }}>Lues</option>
-                    </select>
+                    <label class="form-label">Date fin</label>
+                    <input type="date" name="date_fin" class="form-control" value="{{ request('date_fin') }}">
                 </div>
-
                 <div class="col-md-3">
                     <label class="form-label">Partenaire</label>
                     <select name="partenaire_id" class="form-select">
@@ -109,27 +91,17 @@
         </form>
 
         <!-- Liste des alertes -->
-        <div class="list-group">
-            @forelse($alertes as $alerte)
-            <a href="{{ route('alertes.show', $alerte) }}"
-               class="list-group-item list-group-item-action {{ !$alerte->lu ? 'list-group-item-warning' : '' }}">
+          <div class="list-group">
+                @forelse($alertes as $alerte)
+                <a href="{{ route('alertes.show', $alerte) }}"
+                    class="list-group-item list-group-item-action {{ $alerte->created_at->gt(now()->subDay()) ? 'list-group-item-warning' : '' }}">
                 <div class="d-flex w-100 justify-content-between align-items-start">
                     <div class="flex-grow-1">
                         <div class="d-flex align-items-center mb-2">
-                            @if(!$alerte->lu)
+                            @if($alerte->created_at->gt(now()->subDay()))
                                 <span class="badge bg-warning text-dark me-2">
                                     <i class="fas fa-circle" style="font-size: 6px;"></i> Nouveau
                                 </span>
-                            @endif
-
-                            @if($alerte->priorite === 'haute')
-                                <span class="badge bg-danger me-2">
-                                    <i class="fas fa-exclamation-triangle me-1"></i>Haute priorité
-                                </span>
-                            @elseif($alerte->priorite === 'moyenne')
-                                <span class="badge bg-warning text-dark me-2">Moyenne</span>
-                            @else
-                                <span class="badge bg-info me-2">Basse</span>
                             @endif
 
                             <span class="badge bg-secondary me-2">{{ ucfirst(str_replace('_', ' ', $alerte->type)) }}</span>

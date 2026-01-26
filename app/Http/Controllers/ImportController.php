@@ -15,14 +15,14 @@ class ImportController extends Controller
             ->orderBy('date_import', 'desc')
             ->paginate(20);
 
-        $partenaires = Partenaire::where('actif', true)->get();
+        $partenaires = Partenaire::orderBy('nom')->get();
 
         return view('imports.index', compact('imports', 'partenaires'));
     }
 
     public function create()
     {
-        $partenaires = Partenaire::where('actif', true)->get();
+        $partenaires = Partenaire::orderBy('nom')->get();
         return view('imports.create', compact('partenaires'));
     }
 
