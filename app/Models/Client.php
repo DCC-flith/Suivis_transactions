@@ -10,15 +10,20 @@ class Client extends Model
 {
     use SoftDeletes;
 
+    /**
+     * Champs autorisés en écriture
+     */
     protected $fillable = [
+        'nom',
         'reference',
         'numero_compteur',
-        'nom',
-        'telephone',
-        'adresse',
-        'ville'
     ];
 
+    /**
+     * Relations
+     */
+
+    // Un client peut avoir plusieurs transactions
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);

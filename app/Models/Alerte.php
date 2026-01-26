@@ -7,33 +7,31 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Alerte extends Model
 {
+    /**
+     * Champs autorisés en écriture
+     */
     protected $fillable = [
         'partenaire_id',
-        'type',
-        'titre',
         'message',
-        'priorite',
-        'lu',
-        'date_alerte'
+        'date_alerte',
+        'type',
+        'declencheur',
     ];
 
+    /**
+     * Casts
+     */
     protected $casts = [
-        'lu' => 'boolean',
         'date_alerte' => 'datetime',
     ];
 
+    /**
+     * Relations
+     */
+
+    // Une alerte appartient à un partenaire
     public function partenaire(): BelongsTo
     {
         return $this->belongsTo(Partenaire::class);
-    }
-
-    public function scopeNonLues($query)
-    {
-        return $query->where('lu', false);
-    }
-
-    public function scopeParPriorite($query, $priorite)
-    {
-        return $query->where('priorite', $priorite);
     }
 }

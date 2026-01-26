@@ -310,12 +310,13 @@
                 </a>
                 <a class="nav-link {{ request()->routeIs('alertes.*') ? 'active' : '' }}" href="{{ route('alertes.index') }}" style="position: relative;">
                     <i class="fas fa-bell"></i> Alertes
-                    @php
-                        $countNonLues = \App\Models\Alerte::where('lu', false)->count();
-                    @endphp
-                    @if ($countNonLues > 0)
-                        <span class="alert-count">{{ $countNonLues }}</span>
-                    @endif
+                   @php
+            $countAlertes = \App\Models\Alerte::count();
+        @endphp
+
+        @if ($countAlertes > 0)
+            <span class="alert-count">{{ $countAlertes }}</span>
+        @endif
                 </a>
                 <a class="nav-link {{ request()->routeIs('rapports.*') ? 'active' : '' }}" href="{{ route('rapports.index') }}">
                     <i class="fas fa-chart-bar"></i> Rapports

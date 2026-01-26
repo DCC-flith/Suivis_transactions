@@ -10,48 +10,57 @@ class Partenaire extends Model
 {
     use SoftDeletes;
 
+    /**
+     * Les champs autorisés en écriture (mass assignment)
+     */
     protected $fillable = [
-        'code',
-        'numero_caisse',
         'nom',
-        'type',
+        'numero_caisse',
         'email',
         'mot_de_passe',
-        'telephone',
-        'contact_nom',
-        'actif'
+        'type',
+        'code_partenaire',
     ];
 
-    protected $casts = [
-        'actif' => 'boolean',
-    ];
-
+    /**
+     * Champs cachés lors des réponses JSON
+     */
     protected $hidden = [
         'mot_de_passe',
     ];
 
+    /**
+     * Relations
+     */
+
+    // Un partenaire possède plusieurs transactions
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
     }
 
+    // Un partenaire peut importer plusieurs fichiers
     public function fichierImports(): HasMany
     {
         return $this->hasMany(FichierImport::class);
     }
 
+    // Un partenaire peut avoir plusieurs alertes
     public function alertes(): HasMany
     {
         return $this->hasMany(Alerte::class);
     }
 
+    // Un partenaire possède plusieurs cumuls de ventes
     public function cumulVentes(): HasMany
     {
         return $this->hasMany(CumulVente::class);
     }
 
+    // Un partenaire peut avoir plusieurs rapports
     public function rapports(): HasMany
     {
         return $this->hasMany(Rapport::class);
     }
 }
+

@@ -7,22 +7,27 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CumulVente extends Model
 {
+    use HasFactory;
+
+    protected $table = 'cumul_ventes';
+
     protected $fillable = [
         'partenaire_id',
         'date_vente',
         'nb_transactions',
         'montant_total',
-        'kwh_total',
         'nb_reussies',
         'nb_echouees',
-        'taux_reussite'
+        
     ];
 
     protected $casts = [
-        'date_vente' => 'date',
+        'date_vente' => 'datetime',
+        'nb_transactions' => 'integer',
         'montant_total' => 'decimal:2',
-        'kwh_total' => 'decimal:2',
-        'taux_reussite' => 'decimal:2',
+        'nb_reussies' => 'integer',
+        'nb_echouees' => 'integer',
+        
     ];
 
     public function partenaire(): BelongsTo

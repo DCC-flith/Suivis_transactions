@@ -10,36 +10,41 @@ class Transaction extends Model
 {
     use SoftDeletes;
 
+    /**
+     * Champs autorisés en écriture
+     */
     protected $fillable = [
         'partenaire_id',
-        'client_id',
-        'numero_compteur',
-        'reference_transaction',
-        'numero_recu',
         'date_transaction',
-        'montant',
+        'numero_recu',
         'kwh',
+        'montant_achat',
         'jeton',
         'statut',
-        'message_erreur',
-        'operateur_unite'
     ];
 
+    /**
+     * Casts
+     */
     protected $casts = [
         'date_transaction' => 'datetime',
-        'montant' => 'decimal:2',
         'kwh' => 'decimal:2',
+        'montant_achat' => 'decimal:2',
     ];
 
+    /**
+     * Relations
+     */
+
+    // Une transaction appartient à un partenaire
     public function partenaire(): BelongsTo
     {
         return $this->belongsTo(Partenaire::class);
     }
 
-    public function client(): BelongsTo
-    {
-        return $this->belongsTo(Client::class);
-    }
+    /**
+     * Scopes utiles
+     */
 
     public function scopeReussies($query)
     {
@@ -49,11 +54,6 @@ class Transaction extends Model
     public function scopeEchouees($query)
     {
         return $query->where('statut', 'echouee');
-    }
-
-    public function scopeParPartenaire($query, $partenaireId)
-    {
-        return $query->where('partenaire_id', $partenaireId);
     }
 
     public function scopeParPeriode($query, $dateDebut, $dateFin)

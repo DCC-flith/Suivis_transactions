@@ -13,13 +13,11 @@ return new class extends Migration {
         Schema::create('cumul_ventes', function (Blueprint $table) {
             $table->id();
             $table->foreignId('partenaire_id')->constrained('partenaires')->onDelete('cascade');
-            $table->date('date_vente');
-            $table->integer('nb_transactions')->default(0);
-            $table->decimal('montant_total', 12, 2)->default(0);
-            $table->decimal('kwh_total', 12, 2)->default(0);
-            $table->integer('nb_reussies')->default(0);
-            $table->integer('nb_echouees')->default(0);
-            $table->decimal('taux_reussite', 5, 2)->default(0);
+            $table->string('nb_transactions')->default(0);
+            $table->datetime('date_vente');
+            $table->string('montant_total', 12, 2)->default(0);
+            $table->string('nb_reussies')->default(0);
+            $table->string('nb_echouees')->default(0);
             $table->timestamps();
 
             $table->unique(['partenaire_id', 'date_vente']);

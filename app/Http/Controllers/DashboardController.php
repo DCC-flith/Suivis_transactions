@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use App\Models\Transaction;
 use App\Models\Partenaire;
 use App\Models\Alerte;
-use App\Models\CumulVente;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -19,13 +18,19 @@ class DashboardController extends Controller
 
         // Statistiques du jour précédent
         $transactionsHier = Transaction::whereDate('date_transaction', $hier)->get();
+
         $statsHier = [
             'total' => $transactionsHier->count(),
             'reussies' => $transactionsHier->where('statut', 'reussie')->count(),
             'echouees' => $transactionsHier->where('statut', 'echouee')->count(),
-            'montant_total' => $transactionsHier->where('statut', 'reussie')->sum('montant'),
+            'montant_total' => $transactionsHier
+                ->where('statut', 'reussie')
+                ->sum('montant_achat'),
             'taux_reussite' => $transactionsHier->count() > 0
-                ? round(($transactionsHier->where('statut', 'reussie')->count() / $transactionsHier->count()) * 100, 2)
+                ? round(
+                    ($transactionsHier->where('statut', 'reussie')->count() / $transactionsHier->count()) * 100,
+                    2
+                )
                 : 0
         ];
 
@@ -34,25 +39,27 @@ class DashboardController extends Controller
             ->whereDate('date_transaction', $hier)
             ->select(
                 'partenaire_id',
-                DB::raw('count(*) as total'),
-                DB::raw('sum(case when statut = "reussie" then 1 else 0 end) as reussies'),
-                DB::raw('sum(case when statut = "echouee" then 1 else 0 end) as echouees'),
-                DB::raw('sum(case when statut = "reussie" then montant else 0 end) as montant_total')
+                DB::raw('COUNT(*) as total'),
+                DB::raw('SUM(CASE WHEN statut = "reussie" THEN 1 ELSE 0 END) as reussies'),
+                DB::raw('SUM(CASE WHEN statut = "echouee" THEN 1 ELSE 0 END) as echouees'),
+                DB::raw('SUM(CASE WHEN statut = "reussie" THEN montant_achat ELSE 0 END) as montant_total')
             )
             ->groupBy('partenaire_id')
             ->get();
 
         // Alertes non lues
-        $alertes = Alerte::nonLues()
+         $alertes = Alerte::with('partenaire')
             ->orderBy('date_alerte', 'desc')
             ->limit(10)
             ->get();
 
         // Graphique des 7 derniers jours
         $derniersSeptJours = [];
+
         for ($i = 6; $i >= 0; $i--) {
             $date = Carbon::today()->subDays($i);
             $transactions = Transaction::whereDate('date_transaction', $date)->get();
+
             $derniersSeptJours[] = [
                 'date' => $date->format('d/m'),
                 'total' => $transactions->count(),
@@ -62,7 +69,7 @@ class DashboardController extends Controller
         }
 
         // Liste des partenaires
-        $partenaires = Partenaire::where('actif', true)->get();
+        $partenaires = Partenaire::all();
 
         return view('dashboard.index', compact(
             'statsHier',
@@ -73,4 +80,3 @@ class DashboardController extends Controller
         ));
     }
 }
-
