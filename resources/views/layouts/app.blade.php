@@ -363,6 +363,16 @@
                 <div class="position-relative me-4">
                     <button type="button" class="btn p-0" data-bs-toggle="modal" data-bs-target="#alertesModal">
                         <i class="fas fa-bell text-gray-600" style="font-size: 1.5rem;"></i>
+                        @php
+                            $countNew = \App\Models\Alerte::where('created_at', '>=', now()->subDay())->count();
+                        @endphp
+                        @if ($countNew > 0)
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                                style="font-size: 0.7rem; padding: 0.25em 0.6em;">
+                                {{ $countNew }}
+                                <span class="visually-hidden">new alerts</span>
+                            </span>
+                        @endif
                     </button>
                 </div>
 
