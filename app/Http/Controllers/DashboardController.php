@@ -68,6 +68,7 @@ class DashboardController extends Controller
             ];
         }
 
+        
         // Liste des partenaires
         $partenaires = Partenaire::all();
 
