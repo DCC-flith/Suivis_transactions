@@ -67,7 +67,7 @@
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h6 class="text-white-50 mb-1">Montant Total</h6>
-                            <h2 class="mb-0">{{ number_format($statsHier['montant_total'], 0, ',', ' ') }} F</h2>
+                            <h2 class="mb-0">{{ number_format($statsHier['montant_achat_total'], 0, ',', ' ') }} F</h2>
                         </div>
                         <div class="fs-1 opacity-50">
                             <i class="fas fa-coins"></i>
