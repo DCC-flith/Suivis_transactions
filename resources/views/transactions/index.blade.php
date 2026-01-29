@@ -98,7 +98,7 @@
                                     <code>{{ $transaction->numero_compteur }}</code>
                                 </td>
                                 <td>
-                                    {{ $transaction->client ? $transaction->client->nom : '-' }}
+                                    {{ is_object($transaction->client) ? $transaction->client->nom : (is_string($transaction->client) ? $transaction->client : '-') }}
                                 </td>
                                 <td class="text-end">
                                     <strong>{{ number_format($transaction->montant, 0, ',', ' ') }} F</strong>

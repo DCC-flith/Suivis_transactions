@@ -12,16 +12,14 @@ return new class extends Migration {
     {
         Schema::create('alertes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('partenaire_id')->nullable()->constrained('partenaires')->onDelete('cascade');
-            $table->enum('type', ['transaction_echouee', 'fichier_import', 'anomalie', 'autre']);
-            $table->string('titre');
-            $table->text('message');
-            $table->enum('priorite', ['basse', 'moyenne', 'haute'])->default('moyenne');
-            $table->boolean('lu')->default(false);
+            $table->foreignId('partenaire_id')->constrained('partenaires')->onDelete('cascade');
+            $table->string('message');
             $table->dateTime('date_alerte');
+            $table->string('type', 20);
+            $table->string('declencheur');
             $table->timestamps();
 
-            $table->index('lu');
+            
             $table->index('date_alerte');
             $table->index(['partenaire_id', 'type']);
         });

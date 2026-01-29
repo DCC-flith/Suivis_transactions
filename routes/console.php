@@ -14,7 +14,7 @@ Artisan::command('inspire', function () {
 
 // Import automatique quotidien des fichiers CSV
 Schedule::call(function () {
-    $partenaires = Partenaire::where('actif', true)->get();
+    $partenaires = Partenaire::orderBy('nom')->get();
 
     foreach ($partenaires as $partenaire) {
         $importPath = storage_path('app/imports/auto/' . $partenaire->code);
@@ -42,11 +42,13 @@ Schedule::call(function () {
                 // Créer l'enregistrement d'import
                 $fichierImport = FichierImport::create([
                     'partenaire_id' => $partenaire->id,
+                    'fichier_source' => $filename,
                     'nom_fichier' => $filename,
                     'chemin_fichier' => $newPath,
                     'date_import' => Carbon::yesterday(),
                     'statut' => 'en_cours',
-                    'date_debut' => now()
+                    'nb_lignes_total' => 0,
+                    'nom_partenaire' => $partenaire->nom
                 ]);
 
                 // Lancer le job d'import
@@ -74,7 +76,7 @@ Schedule::call(function () {
 
 // Génération automatique des rapports mensuels
 Schedule::call(function () {
-    $partenaires = Partenaire::where('actif', true)->get();
+    $partenaires = Partenaire::orderBy('nom')->get();
     $moisPrecedent = now()->subMonth();
 
     foreach ($partenaires as $partenaire) {

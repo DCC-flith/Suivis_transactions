@@ -12,12 +12,9 @@ return new class extends Migration {
     {
         Schema::create('clients', function (Blueprint $table) {
             $table->id();
-            $table->string('reference', 100)->nullable()->unique();
-            $table->string('numero_compteur', 50)->unique();
-            $table->string('nom', 150);
-            $table->string('telephone', 20)->nullable();
-            $table->string('adresse')->nullable();
-            $table->string('ville', 100)->nullable();
+            $table->string('nom');
+            $table->string('reference', 20)->nullable()->unique();
+            $table->string('numero_compteur', 20)->unique();
             $table->timestamps();
             $table->softDeletes();
 
