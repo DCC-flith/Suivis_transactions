@@ -14,7 +14,7 @@ class TransactionController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Transaction::with('partenaire');
+        $query = Transaction::with('partenaire', 'client');
 
         // Filtres
         if ($request->filled('partenaire_id')) {

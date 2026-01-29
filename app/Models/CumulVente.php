@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -18,7 +19,7 @@ class CumulVente extends Model
         'montant_total',
         'nb_reussies',
         'nb_echouees',
-        
+
     ];
 
     protected $casts = [
@@ -27,7 +28,7 @@ class CumulVente extends Model
         'montant_total' => 'decimal:2',
         'nb_reussies' => 'integer',
         'nb_echouees' => 'integer',
-        
+
     ];
 
     public function partenaire(): BelongsTo

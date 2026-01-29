@@ -153,12 +153,12 @@
                                                 <tr>
                                                     <td>{{ $transaction->date_transaction->format('d/m H:i') }}</td>
                                                     <td><code style="font-size: 0.8em;">{{ $transaction->numero_compteur }}</code></td>
-                                                    <td><small>{{ $transaction->reference_transaction }}</small></td>
-                                                    <td>{{ $transaction->client ? $transaction->client->nom : '-' }}</td>
-                                                    <td class="text-end">{{ number_format($transaction->montant, 0, ',', ' ') }} F</td>
+                                                    <td><small>{{ $transaction->reference }}</small></td>
+                                                    <td>{{ is_object($transaction->client) ? $transaction->client->nom : (is_string($transaction->client) ? $transaction->client : '-') }}</td>
+                                                    <td class="text-end">{{ number_format($transaction->montant_achat, 0, ',', ' ') }} F</td>
                                                     <td class="text-end">{{ $transaction->kwh ? number_format($transaction->kwh, 2) : '-' }}</td>
                                                     <td class="text-center">
-                                                        @if ($transaction->statut === 'reussie')
+                                                        @if ($transaction->echec === false)
                                                             <span class="badge bg-success">Réussie</span>
                                                         @else
                                                             <span class="badge bg-danger">Échouée</span>

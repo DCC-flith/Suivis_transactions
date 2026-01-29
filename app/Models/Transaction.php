@@ -55,6 +55,12 @@ class Transaction extends Model
         return $this->belongsTo(FichierImport::class);
     }
 
+    // Une transaction appartient à un client
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(Client::class);
+    }
+
     /**
      * Scopes utiles
      */
