@@ -15,14 +15,14 @@ class ImportController extends Controller
             ->orderBy('date_import', 'desc')
             ->paginate(20);
 
-        $partenaires = Partenaire::where('actif', true)->get();
+        $partenaires = Partenaire::orderBy('nom')->get();
 
         return view('imports.index', compact('imports', 'partenaires'));
     }
 
     public function create()
     {
-        $partenaires = Partenaire::where('actif', true)->get();
+        $partenaires = Partenaire::orderBy('nom')->get();
         return view('imports.create', compact('partenaires'));
     }
 
@@ -39,11 +39,13 @@ class ImportController extends Controller
 
         $fichierImport = FichierImport::create([
             'partenaire_id' => $request->partenaire_id,
+            'fichier_source' => $filename,
             'nom_fichier' => $filename,
             'chemin_fichier' => $path,
             'date_import' => now(),
             'statut' => 'en_cours',
-            'date_debut' => now()
+            'nb_lignes_total' => 0,
+            'nom_partenaire' => Partenaire::find($request->partenaire_id)->nom
         ]);
 
         // Lancer le job d'import

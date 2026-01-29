@@ -4,43 +4,25 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Rapport extends Model
 {
+    use HasFactory;
+
+    protected $table = 'rapports';
+
     protected $fillable = [
-        'partenaire_id',
-        'user_id',
         'type',
-        'titre',
-        'date_debut',
-        'date_fin',
-        'nb_transactions',
-        'montant_total',
-        'nb_reussies',
-        'nb_echouees',
-        'fichier_path'
+        'date_rapport',
+        'total_vente',
+        'graphique',
     ];
 
     protected $casts = [
-        'date_debut' => 'date',
-        'date_fin' => 'date',
-        'montant_total' => 'decimal:2',
+        'date_rapport' => 'date',
+        // total_vente est string dans ta migration
+        'total_vente' => 'string',
+        'graphique' => 'string',
     ];
-
-    public function partenaire(): BelongsTo
-    {
-        return $this->belongsTo(Partenaire::class);
-    }
-
-    public function user(): BelongsTo
-    {
-        return $this->belongsTo(User::class);
-    }
-
-    public function getTauxReussiteAttribute()
-    {
-        if ($this->nb_transactions == 0)
-            return 0;
-        return round(($this->nb_reussies / $this->nb_transactions) * 100, 2);
-    }
 }

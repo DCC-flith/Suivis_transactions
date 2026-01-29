@@ -98,20 +98,20 @@
                                     <code>{{ $transaction->numero_compteur }}</code>
                                 </td>
                                 <td>
-                                    {{ $transaction->client ? $transaction->client->nom : '-' }}
+                                    {{ is_object($transaction->client) ? $transaction->client->nom : (is_string($transaction->client) ? $transaction->client : '-') }}
                                 </td>
                                 <td class="text-end">
-                                    <strong>{{ number_format($transaction->montant, 0, ',', ' ') }} F</strong>
+                                    <strong>{{ number_format($transaction->montant_achat, 0, ',', ' ') }} F</strong>
                                     @if ($transaction->kwh)
                                         <br><small class="text-muted">{{ number_format($transaction->kwh, 2) }} kWh</small>
                                     @endif
                                 </td>
                                 <td class="text-center">
-                                    @if ($transaction->statut === 'reussie')
+                                    @if ($transaction->echec === false)
                                         <span class="badge bg-success">
                                             <i class="fas fa-check me-1"></i>Réussie
                                         </span>
-                                    @elseif($transaction->statut === 'echouee')
+                                    @elseif($transaction->echec === true)
                                         <span class="badge bg-danger">
                                             <i class="fas fa-times me-1"></i>Échouée
                                         </span>

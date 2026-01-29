@@ -12,24 +12,41 @@ return new class extends Migration {
     {
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('partenaire_id')->constrained('partenaires')->onDelete('cascade');
-            $table->foreignId('client_id')->nullable()->constrained('clients')->onDelete('set null');
+
+            // Relations
+            $table->foreignId('partenaire_id')
+                ->constrained('partenaires')
+                ->onDelete('cascade');
+
+            $table->foreignId('fichier_import_id')
+                ->constrained('fichier_imports')
+                ->onDelete('cascade');
+
+            // Colonnes issues du fichier
+            $table->string('reference')->unique();
             $table->string('numero_compteur', 50);
-            $table->string('reference_transaction', 100)->unique();
-            $table->string('numero_recu', 50)->nullable();
             $table->dateTime('date_transaction');
-            $table->decimal('montant', 10, 2);
+
+            $table->string('unite', 20);
+            $table->string('operateur', 20);
+
+            $table->string('numero_recu', 50)->nullable();
             $table->decimal('kwh', 10, 2)->nullable();
+            $table->decimal('montant_achat', 10, 2);
+
             $table->string('jeton', 100)->nullable();
-            $table->enum('statut', ['reussie', 'echouee', 'en_attente'])->default('en_attente');
-            $table->text('message_erreur')->nullable();
-            $table->string('operateur_unite', 50)->nullable();
+            $table->boolean('echec')->default(false);
+
+            $table->string('client');
+
             $table->timestamps();
             $table->softDeletes();
 
-            $table->index('reference_transaction');
+            // Index
             $table->index('date_transaction');
-            $table->index('statut');
+            $table->index('numero_compteur');
+            $table->index('operateur');
+            $table->index('echec');
             $table->index(['partenaire_id', 'date_transaction']);
         });
     }

@@ -10,19 +10,19 @@ use Carbon\Carbon;
 class TransactionController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Afficher la liste des transactions
      */
     public function index(Request $request)
     {
-        $query = Transaction::with(['partenaire', 'client']);
+        $query = Transaction::with('partenaire', 'client');
 
         // Filtres
         if ($request->filled('partenaire_id')) {
             $query->where('partenaire_id', $request->partenaire_id);
         }
 
-        if ($request->filled('statut')) {
-            $query->where('statut', $request->statut);
+        if ($request->filled('echec')) {
+            $query->where('echec', $request->echec);
         }
 
         if ($request->filled('date_debut') && $request->filled('date_fin')) {
@@ -32,45 +32,38 @@ class TransactionController extends Controller
             ]);
         }
 
-        if ($request->filled('numero_compteur')) {
-            $query->where('numero_compteur', 'like', '%' . $request->numero_compteur . '%');
-        }
-
-        if ($request->filled('reference')) {
-            $query->where('reference_transaction', 'like', '%' . $request->reference . '%');
-        }
-
-        $transactions = $query->orderBy('date_transaction', 'desc')
+        $transactions = $query
+            ->orderBy('date_transaction', 'desc')
             ->paginate(50);
 
-        $partenaires = Partenaire::where('actif', true)->get();
+        $partenaires = Partenaire::orderBy('nom')->get();
 
         return view('transactions.index', compact('transactions', 'partenaires'));
     }
 
     /**
-     * Display the specified resource.
+     * Afficher une transaction
      */
     public function show(Transaction $transaction)
     {
-        $transaction->load(['partenaire', 'client']);
+        $transaction->load('partenaire');
+
         return view('transactions.show', compact('transaction'));
     }
 
     /**
-     * Export transactions to CSV
+     * Export CSV
      */
     public function export(Request $request)
     {
-        $query = Transaction::with(['partenaire', 'client']);
+        $query = Transaction::with('partenaire');
 
-        // Apply same filters as index
         if ($request->filled('partenaire_id')) {
             $query->where('partenaire_id', $request->partenaire_id);
         }
 
-        if ($request->filled('statut')) {
-            $query->where('statut', $request->statut);
+        if ($request->filled('echec')) {
+            $query->where('echec', $request->echec);
         }
 
         if ($request->filled('date_debut') && $request->filled('date_fin')) {
@@ -80,9 +73,11 @@ class TransactionController extends Controller
             ]);
         }
 
-        $transactions = $query->orderBy('date_transaction', 'desc')->get();
+        $transactions = $query
+            ->orderBy('date_transaction', 'desc')
+            ->get();
 
-        $filename = 'transactions_' . date('Y-m-d_His') . '.csv';
+        $filename = 'transactions_' . now()->format('Y-m-d_His') . '.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
@@ -92,37 +87,36 @@ class TransactionController extends Controller
         $callback = function () use ($transactions) {
             $file = fopen('php://output', 'w');
 
-            // En-têtes CSV
+            // En-têtes CSV (selon le fichier MOOV)
             fputcsv($file, [
-                'ID',
-                'Partenaire',
-                'Date',
-                'Numéro Compteur',
                 'Référence',
-                'Numéro Reçu',
-                'Client',
-                'Montant',
+                'Numéro compteur',
+                'Date transaction',
+                'Unité',
+                'Opérateur',
+                'Numéro reçu',
                 'KWH',
+                'Montant achat',
                 'Jeton',
-                'Statut',
-                'Message Erreur'
+                'Échec',
+                'Client',
+                'Partenaire',
             ]);
 
-            // Données
             foreach ($transactions as $transaction) {
                 fputcsv($file, [
-                    $transaction->id,
-                    $transaction->partenaire->nom,
-                    $transaction->date_transaction->format('d/m/Y H:i'),
+                    $transaction->reference,
                     $transaction->numero_compteur,
-                    $transaction->reference_transaction,
+                    $transaction->date_transaction->format('d/m/Y H:i'),
+                    $transaction->unite,
+                    $transaction->operateur,
                     $transaction->numero_recu,
-                    $transaction->client ? $transaction->client->nom : '',
-                    $transaction->montant,
                     $transaction->kwh,
+                    $transaction->montant_achat,
                     $transaction->jeton,
-                    $transaction->statut,
-                    $transaction->message_erreur
+                    $transaction->echec ? 'oui' : 'non',
+                    $transaction->client,
+                    $transaction->partenaire->nom,
                 ]);
             }
 
@@ -132,4 +126,5 @@ class TransactionController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 }
+
 
