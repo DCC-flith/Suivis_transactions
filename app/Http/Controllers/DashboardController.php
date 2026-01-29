@@ -19,13 +19,17 @@ class DashboardController extends Controller
         // Statistiques du jour précédent
         $transactionsHier = Transaction::whereDate('date_transaction', $hier)->get();
 
+        $montantTotal = $transactionsHier
+            ->where('echec', false)
+            ->sum('montant_achat');
+
         $statsHier = [
             'total' => $transactionsHier->count(),
             'reussies' => $transactionsHier->where('echec', false)->count(),
             'echouees' => $transactionsHier->where('echec', true)->count(),
-            'montant_total' => $transactionsHier
-                ->where('echec', false)
-                ->sum('montant_achat'),
+            'montant_total' => $montantTotal,
+            // backward compatibility for views expecting this key
+            'montant_achat_total' => $montantTotal,
             'taux_reussite' => $transactionsHier->count() > 0
                 ? round(
                     ($transactionsHier->where('echec', false)->count() / $transactionsHier->count()) * 100,

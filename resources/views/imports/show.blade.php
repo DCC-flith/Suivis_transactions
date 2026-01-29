@@ -42,11 +42,11 @@
                             <div class="card" style="background-color: #E81717; color: white;">
                                 <div class="card-body text-center">
                                     <h6 class="text-white-50">Total Lignes</h6>
-                                    <h2>{{ number_format($fichier->nb_lignes) }}</h2>
+                                    <h2>{{ number_format($fichier->nb_lignes_total) }}</h2>
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-3 col-sm-6 mb-3">
+                        {{-- <div class="col-md-3 col-sm-6 mb-3">
                             <div class="card bg-success text-white">
                                 <div class="card-body text-center">
                                     <h6 class="text-white-50">Importées</h6>
@@ -61,7 +61,7 @@
                                     <h2>{{ number_format($fichier->nb_erreurs) }}</h2>
                                 </div>
                             </div>
-                        </div>
+                        </div> --}}
                         <div class="col-md-3 col-sm-6 mb-3">
                             <div class="card {{ $fichier->statut === 'termine' ? 'bg-success' : ($fichier->statut === 'en_cours' ? 'bg-warning' : 'bg-danger') }} text-white">
                                 <div class="card-body text-center">
