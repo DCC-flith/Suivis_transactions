@@ -92,37 +92,24 @@
             </form>
 
         <!-- Liste des alertes -->
-          <div class="list-group">
-                @forelse($alertes as $alerte)
-                <a href="{{ route('alertes.show', $alerte) }}"
-                    class="list-group-item list-group-item-action {{ $alerte->created_at->gt(now()->subDay()) ? 'list-group-item-warning' : '' }}">
-                <div class="d-flex w-100 justify-content-between align-items-start">
-                    <div class="flex-grow-1">
-                        <div class="d-flex align-items-center mb-2">
-                            @if($alerte->created_at->gt(now()->subDay()))
-                                <span class="badge bg-warning text-dark me-2">
-                                    <i class="fas fa-circle" style="font-size: 6px;"></i> Nouveau
-                                </span>
-                            @endif
-            <!-- Liste des alertes -->
             <div class="list-group">
                 @forelse($alertes as $alerte)
                     <a href="{{ route('alertes.show', $alerte) }}"
-                        class="list-group-item list-group-item-action {{ !$alerte->lu ? 'list-group-item-warning' : '' }}">
+                        class="list-group-item list-group-item-action {{ $alerte->created_at->gt(now()->subDay()) ? 'list-group-item-warning' : '' }}">
                         <div class="d-flex w-100 justify-content-between align-items-start">
                             <div class="flex-grow-1">
                                 <div class="d-flex align-items-center mb-2">
-                                    @if (!$alerte->lu)
+                                    @if($alerte->created_at->gt(now()->subDay()))
                                         <span class="badge bg-warning text-dark me-2">
                                             <i class="fas fa-circle" style="font-size: 6px;"></i> Nouveau
                                         </span>
                                     @endif
 
-                                    @if ($alerte->priorite === 'haute')
+                                    @if ($alerte->type === 'haute')
                                         <span class="badge bg-danger me-2">
                                             <i class="fas fa-exclamation-triangle me-1"></i>Haute priorité
                                         </span>
-                                    @elseif($alerte->priorite === 'moyenne')
+                                    @elseif($alerte->type === 'moyenne')
                                         <span class="badge bg-warning text-dark me-2">Moyenne</span>
                                     @else
                                         <span class="badge bg-info me-2">Basse</span>
@@ -137,7 +124,7 @@
                                     @endif
                                 </div>
 
-                                <h5 class="mb-1">{{ $alerte->titre }}</h5>
+                                <h5 class="mb-1">{{ $alerte->message }}</h5>
                                 <p class="mb-1 text-muted">{{ $alerte->message }}</p>
                             </div>
 
@@ -163,3 +150,4 @@
         </div>
     </div>
 @endsection
+

@@ -40,15 +40,15 @@ class DashboardController extends Controller
             ->select(
                 'partenaire_id',
                 DB::raw('COUNT(*) as total'),
-                DB::raw('SUM(CASE WHEN echec = 0 THEN 1 ELSE 0 END) as reussies'),
-                DB::raw('SUM(CASE WHEN echec = 1 THEN 1 ELSE 0 END) as echouees'),
-                DB::raw('SUM(CASE WHEN echec = 0 THEN montant_achat ELSE 0 END) as montant_total')
+                DB::raw('SUM(CASE WHEN echec = false THEN 1 ELSE 0 END) as reussies'),
+                DB::raw('SUM(CASE WHEN echec = true THEN 1 ELSE 0 END) as echouees'),
+                DB::raw('SUM(CASE WHEN echec = false THEN montant_achat ELSE 0 END) as montant_total')
             )
             ->groupBy('partenaire_id')
             ->get();
 
         // Alertes non lues
-         $alertes = Alerte::with('partenaire')
+        $alertes = Alerte::with('partenaire')
             ->orderBy('date_alerte', 'desc')
             ->limit(10)
             ->get();
@@ -68,7 +68,7 @@ class DashboardController extends Controller
             ];
         }
 
-        
+
         // Liste des partenaires
         $partenaires = Partenaire::all();
 

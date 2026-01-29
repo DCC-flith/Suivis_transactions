@@ -314,14 +314,8 @@
                 <i class="fas fa-file-import"></i> Imports
             </a>
             <a class="nav-link {{ request()->routeIs('alertes.*') ? 'active' : '' }}"
-                href="{{ route('alertes.index') }}" style="position: relative;">
+                href="{{ route('alertes.index') }}">
                 <i class="fas fa-bell"></i> Alertes
-                @php
-                    $countNonLues = \App\Models\Alerte::where('lu', false)->count();
-                @endphp
-                @if ($countNonLues > 0)
-                    <span class="alert-count">{{ $countNonLues }}</span>
-                @endif
             </a>
             <a class="nav-link {{ request()->routeIs('rapports.*') ? 'active' : '' }}"
                 href="{{ route('rapports.index') }}">
@@ -369,17 +363,6 @@
                 <div class="position-relative me-4">
                     <button type="button" class="btn p-0" data-bs-toggle="modal" data-bs-target="#alertesModal">
                         <i class="fas fa-bell text-gray-600" style="font-size: 1.5rem;"></i>
-                        @php
-                            $countNonLues = \App\Models\Alerte::where('lu', false)->count();
-                        @endphp
-                        @if ($countNonLues > 0)
-                            <span
-                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                                style="font-size: 0.7rem; padding: 0.25em 0.6em;">
-                                {{ $countNonLues }}
-                                <span class="visually-hidden">unread alerts</span>
-                            </span>
-                        @endif
                     </button>
                 </div>
 
@@ -511,18 +494,13 @@
                 <div class="modal-header bg-danger text-white">
                     <h5 class="modal-title" id="alertesModalLabel">
                         <i class="fas fa-bell me-2"></i>Alertes
-                        @php
-                            $countNonLues = \App\Models\Alerte::where('lu', false)->count();
-                        @endphp
-                        <span class="badge bg-white text-danger ms-2">{{ $countNonLues }} non lues</span>
                     </h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
                         aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     @php
-                        $alertes = \App\Models\Alerte::where('lu', false)
-                            ->with('partenaire')
+                        $alertes = \App\Models\Alerte::with('partenaire')
                             ->orderBy('date_alerte', 'desc')
                             ->limit(10)
                             ->get();
@@ -531,8 +509,8 @@
                     @if ($alertes->isEmpty())
                         <div class="text-center py-5">
                             <i class="fas fa-check-circle text-success" style="font-size: 3rem;"></i>
-                            <h5 class="mt-3">Aucune alerte non lue</h5>
-                            <p class="text-muted">Toutes vos alertes ont été lues</p>
+                            <h5 class="mt-3">Aucune alerte</h5>
+                            <p class="text-muted">Vous n'avez aucune alerte</p>
                         </div>
                     @else
                         <div class="list-group">
@@ -564,15 +542,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-                    @php
-                        $countNonLues = \App\Models\Alerte::where('lu', false)->count();
-                    @endphp
-                    @if ($countNonLues > 0)
-                        <a href="{{ route('alertes.index') }}?lu=non" class="btn btn-danger">Voir toutes les
-                            alertes</a>
-                    @else
-                        <a href="{{ route('alertes.index') }}" class="btn btn-danger">Voir toutes les alertes</a>
-                    @endif
+                    <a href="{{ route('alertes.index') }}" class="btn btn-danger">Voir toutes les alertes</a>
                 </div>
             </div>
         </div>

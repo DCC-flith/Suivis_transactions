@@ -7,6 +7,8 @@ use App\Jobs\ImportTransactionsJob;
 use App\Models\FichierImport;
 use App\Models\Partenaire;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -37,7 +39,7 @@ Schedule::call(function () {
             if (!$exists) {
                 // Copier le fichier vers le storage Laravel
                 $newPath = 'imports/' . $filename;
-                \Storage::put($newPath, file_get_contents($filePath));
+                Storage::put($newPath, file_get_contents($filePath));
 
                 // Créer l'enregistrement d'import
                 $fichierImport = FichierImport::create([
@@ -54,7 +56,7 @@ Schedule::call(function () {
                 // Lancer le job d'import
                 ImportTransactionsJob::dispatch($fichierImport);
 
-                \Log::info("Import automatique lancé", [
+                Log::info("Import automatique lancé", [
                     'partenaire' => $partenaire->nom,
                     'fichier' => $filename
                 ]);
@@ -66,13 +68,12 @@ Schedule::call(function () {
 
 // Nettoyage des anciennes alertes (plus de 30 jours)
 Schedule::call(function () {
-    $deleted = \App\Models\Alerte::where('lu', true)
-        ->where('created_at', '<', now()->subDays(30))
+    $deleted = \App\Models\Alerte::where('created_at', '<', now()->subDays(30))
         ->delete();
 
-    \Log::info("Nettoyage des alertes", ['deleted' => $deleted]);
+    Log::info("Nettoyage des alertes", ['deleted' => $deleted]);
 })->weekly()->name('nettoyage-alertes')
-    ->description('Suppression des alertes lues de plus de 30 jours');
+    ->description('Suppression des alertes de plus de 30 jours');
 
 // Génération automatique des rapports mensuels
 Schedule::call(function () {
@@ -95,13 +96,12 @@ Schedule::call(function () {
 
         $rapport->update([
             'nb_transactions' => $transactions->count(),
-            'nb_reussies' => $transactions->where('statut', 'reussie')->count(),
-            'nb_echouees' => $transactions->where('statut', 'echouee')->count(),
-            'montant_total' => $transactions->where('statut', 'reussie')->sum('montant'),
+            'nb_reussies' => $transactions->where('echec', false)->count(),
+            'nb_echouees' => $transactions->where('echec', true)->count(),
+            'montant_total' => $transactions->where('echec', false)->sum('montant_achat'),
         ]);
     }
 
-    \Log::info("Rapports mensuels générés");
+    Log::info("Rapports mensuels générés");
 })->monthlyOn(1, '09:00')->name('generation-rapports-mensuels')
     ->description('Génération automatique des rapports mensuels');
-
