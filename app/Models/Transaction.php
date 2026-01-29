@@ -15,12 +15,18 @@ class Transaction extends Model
      */
     protected $fillable = [
         'partenaire_id',
+        'fichier_import_id',
+        'reference',
+        'numero_compteur',
         'date_transaction',
+        'unite',
+        'operateur',
         'numero_recu',
         'kwh',
         'montant_achat',
         'jeton',
-        'statut',
+        'echec',
+        'client',
     ];
 
     /**
@@ -30,6 +36,7 @@ class Transaction extends Model
         'date_transaction' => 'datetime',
         'kwh' => 'decimal:2',
         'montant_achat' => 'decimal:2',
+        'echec' => 'boolean',
     ];
 
     /**
@@ -42,20 +49,29 @@ class Transaction extends Model
         return $this->belongsTo(Partenaire::class);
     }
 
+    // Une transaction appartient à un fichier d'import
+    public function fichierImport(): BelongsTo
+    {
+        return $this->belongsTo(FichierImport::class);
+    }
+
     /**
      * Scopes utiles
      */
 
+    // Transactions réussies (non échouées)
     public function scopeReussies($query)
     {
-        return $query->where('statut', 'reussie');
+        return $query->where('echec', false);
     }
 
+    // Transactions échouées
     public function scopeEchouees($query)
     {
-        return $query->where('statut', 'echouee');
+        return $query->where('echec', true);
     }
 
+    // Transactions par période
     public function scopeParPeriode($query, $dateDebut, $dateFin)
     {
         return $query->whereBetween('date_transaction', [$dateDebut, $dateFin]);

@@ -42,11 +42,13 @@ Schedule::call(function () {
                 // Créer l'enregistrement d'import
                 $fichierImport = FichierImport::create([
                     'partenaire_id' => $partenaire->id,
+                    'fichier_source' => $filename,
                     'nom_fichier' => $filename,
                     'chemin_fichier' => $newPath,
                     'date_import' => Carbon::yesterday(),
                     'statut' => 'en_cours',
-                    'date_debut' => now()
+                    'nb_lignes_total' => 0,
+                    'nom_partenaire' => $partenaire->nom
                 ]);
 
                 // Lancer le job d'import

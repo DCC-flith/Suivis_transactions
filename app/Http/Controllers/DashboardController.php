@@ -21,14 +21,14 @@ class DashboardController extends Controller
 
         $statsHier = [
             'total' => $transactionsHier->count(),
-            'reussies' => $transactionsHier->where('statut', 'reussie')->count(),
-            'echouees' => $transactionsHier->where('statut', 'echouee')->count(),
+            'reussies' => $transactionsHier->where('echec', false)->count(),
+            'echouees' => $transactionsHier->where('echec', true)->count(),
             'montant_total' => $transactionsHier
-                ->where('statut', 'reussie')
+                ->where('echec', false)
                 ->sum('montant_achat'),
             'taux_reussite' => $transactionsHier->count() > 0
                 ? round(
-                    ($transactionsHier->where('statut', 'reussie')->count() / $transactionsHier->count()) * 100,
+                    ($transactionsHier->where('echec', false)->count() / $transactionsHier->count()) * 100,
                     2
                 )
                 : 0
@@ -40,9 +40,9 @@ class DashboardController extends Controller
             ->select(
                 'partenaire_id',
                 DB::raw('COUNT(*) as total'),
-                DB::raw('SUM(CASE WHEN statut = "reussie" THEN 1 ELSE 0 END) as reussies'),
-                DB::raw('SUM(CASE WHEN statut = "echouee" THEN 1 ELSE 0 END) as echouees'),
-                DB::raw('SUM(CASE WHEN statut = "reussie" THEN montant_achat ELSE 0 END) as montant_total')
+                DB::raw('SUM(CASE WHEN echec = 0 THEN 1 ELSE 0 END) as reussies'),
+                DB::raw('SUM(CASE WHEN echec = 1 THEN 1 ELSE 0 END) as echouees'),
+                DB::raw('SUM(CASE WHEN echec = 0 THEN montant_achat ELSE 0 END) as montant_total')
             )
             ->groupBy('partenaire_id')
             ->get();
@@ -63,8 +63,8 @@ class DashboardController extends Controller
             $derniersSeptJours[] = [
                 'date' => $date->format('d/m'),
                 'total' => $transactions->count(),
-                'reussies' => $transactions->where('statut', 'reussie')->count(),
-                'echouees' => $transactions->where('statut', 'echouee')->count(),
+                'reussies' => $transactions->where('echec', false)->count(),
+                'echouees' => $transactions->where('echec', true)->count(),
             ];
         }
 

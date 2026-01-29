@@ -21,8 +21,8 @@ class TransactionController extends Controller
             $query->where('partenaire_id', $request->partenaire_id);
         }
 
-        if ($request->filled('statut')) {
-            $query->where('statut', $request->statut);
+        if ($request->filled('echec')) {
+            $query->where('echec', $request->echec);
         }
 
         if ($request->filled('date_debut') && $request->filled('date_fin')) {
@@ -62,8 +62,8 @@ class TransactionController extends Controller
             $query->where('partenaire_id', $request->partenaire_id);
         }
 
-        if ($request->filled('statut')) {
-            $query->where('statut', $request->statut);
+        if ($request->filled('echec')) {
+            $query->where('echec', $request->echec);
         }
 
         if ($request->filled('date_debut') && $request->filled('date_fin')) {
@@ -87,28 +87,36 @@ class TransactionController extends Controller
         $callback = function () use ($transactions) {
             $file = fopen('php://output', 'w');
 
-            // En-têtes CSV
+            // En-têtes CSV (selon le fichier MOOV)
             fputcsv($file, [
-                'ID',
-                'Partenaire',
+                'Référence',
+                'Numéro compteur',
                 'Date transaction',
+                'Unité',
+                'Opérateur',
                 'Numéro reçu',
-                'Montant achat',
                 'KWH',
+                'Montant achat',
                 'Jeton',
-                'Statut',
+                'Échec',
+                'Client',
+                'Partenaire',
             ]);
 
             foreach ($transactions as $transaction) {
                 fputcsv($file, [
-                    $transaction->id,
-                    $transaction->partenaire->nom,
+                    $transaction->reference,
+                    $transaction->numero_compteur,
                     $transaction->date_transaction->format('d/m/Y H:i'),
+                    $transaction->unite,
+                    $transaction->operateur,
                     $transaction->numero_recu,
-                    $transaction->montant_achat,
                     $transaction->kwh,
+                    $transaction->montant_achat,
                     $transaction->jeton,
-                    $transaction->statut,
+                    $transaction->echec ? 'oui' : 'non',
+                    $transaction->client,
+                    $transaction->partenaire->nom,
                 ]);
             }
 

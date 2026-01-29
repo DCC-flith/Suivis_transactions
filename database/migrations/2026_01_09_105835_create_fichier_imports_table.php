@@ -13,7 +13,7 @@ return new class extends Migration {
        Schema::create('fichier_imports', function (Blueprint $table) {
     $table->id();
     $table->foreignId('partenaire_id')->constrained('partenaires')->onDelete('cascade');
-    $table->string('fichier_source');
+    $table->string('fichier_source')->nullable();
     $table->dateTime('date_import');
     $table->enum('statut', ['en_cours', 'termine', 'erreur'])->default('en_cours');
     $table->integer('nb_lignes_total')->default(0);

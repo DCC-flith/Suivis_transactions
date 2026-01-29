@@ -39,11 +39,13 @@ class ImportController extends Controller
 
         $fichierImport = FichierImport::create([
             'partenaire_id' => $request->partenaire_id,
+            'fichier_source' => $filename,
             'nom_fichier' => $filename,
             'chemin_fichier' => $path,
             'date_import' => now(),
             'statut' => 'en_cours',
-            'date_debut' => now()
+            'nb_lignes_total' => 0,
+            'nom_partenaire' => Partenaire::find($request->partenaire_id)->nom
         ]);
 
         // Lancer le job d'import

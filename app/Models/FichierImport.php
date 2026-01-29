@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class FichierImport extends Model
 {
@@ -14,6 +15,8 @@ class FichierImport extends Model
         'statut',
         'nb_lignes_total',
         'nom_partenaire',
+        'nom_fichier',
+        'chemin_fichier',
     ];
 
     protected $casts = [

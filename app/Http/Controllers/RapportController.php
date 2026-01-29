@@ -35,7 +35,9 @@ class RapportController extends Controller
      */
     public function create()
     {
-        return view('rapports.create');
+        $partenaires = Partenaire::orderBy('nom')->get();
+
+        return view('rapports.create', compact('partenaires'));
     }
 
     /**
