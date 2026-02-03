@@ -67,11 +67,11 @@ class ImportTransactionsJob implements ShouldQueue
                 $fillable = $transactionModel->getFillable();
 
                 $referenceField = 'reference';
-                if (in_array('reference', $fillable)) {
-                    $referenceField = 'reference';
-                } elseif (in_array('reference_transaction', $fillable)) {
-                    $referenceField = 'reference_transaction';
-                }
+                //if (in_array('reference', $fillable)) {
+                     //$referenceField = 'reference';
+                 //} elseif (in_array('reference_transaction', $fillable)) {
+                    // $referenceField = 'reference_transaction';
+                 //}
 
                 if ($referenceField) {
                     $exists = Transaction::where($referenceField, $data['reference_transaction'])->exists();
