@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Transaction;
-use App\Models\Partenaire;
 use App\Models\Alerte;
+use App\Models\Partenaire;
+use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -15,6 +14,8 @@ class DashboardController extends Controller
     {
         $aujourdhui = Carbon::today();
         $hier = Carbon::yesterday();
+
+        // dd($aujourdhui, $hier);
 
         // Statistiques du jour précédent
         $transactionsHier = Transaction::whereDate('date_transaction', $hier)->get();
@@ -35,8 +36,10 @@ class DashboardController extends Controller
                     ($transactionsHier->where('echec', false)->count() / $transactionsHier->count()) * 100,
                     2
                 )
-                : 0
+                : 0,
         ];
+
+        // dd($statsHier);
 
         // Transactions par partenaire (hier)
         $transactionsParPartenaire = Transaction::with('partenaire')
@@ -52,7 +55,7 @@ class DashboardController extends Controller
             ->get();
 
         // Alertes non lues
-         $alertes = Alerte::with('partenaire')
+        $alertes = Alerte::with('partenaire')
             ->orderBy('date_alerte', 'desc')
             ->limit(10)
             ->get();
@@ -72,7 +75,6 @@ class DashboardController extends Controller
             ];
         }
 
-        
         // Liste des partenaires
         $partenaires = Partenaire::all();
 

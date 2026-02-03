@@ -43,7 +43,7 @@
                                         </tr>
                                         <tr>
                                             <td><strong>Référence :</strong></td>
-                                            <td><code>{{ $transaction->reference_transaction }}</code></td>
+                                            <td><code>{{ $transaction->reference }}</code></td>
                                         </tr>
                                         <tr>
                                             <td><strong>Importé le :</strong></td>
