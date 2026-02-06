@@ -1,9 +1,9 @@
 <x-guest-layout>
     <div
-        style="background: rgba(139, 69, 19, 0.85); border-radius: 20px; padding: 40px; text-align: center; color: white; max-width: 400px; width: 100%;">
+        style="background: white; border-radius: 20px; padding: 40px; text-align: center; color: black; max-width: 400px; width: 100%;">
         <!-- Logo -->
         <div style="margin-bottom: 30px;">
-            <img src="/images/ceet-logo (1).png" alt="CEET Logo"
+            <img src="/images/ceet-logo-c.png" alt="CEET Logo"
                 style="width: 90px; margin-bottom: 15px; object-fit: contain;">
             <p style="font-size: 20px; margin: 0; opacity: 0.9;">SUIVIS DE TRANSACTIONS</p>
         </div>
@@ -35,7 +35,7 @@
             <div style="margin-bottom: 20px; text-align: left;">
                 <label for="email" style="display: block; margin-bottom: 5px;">Email</label>
                 <input id="email" type="email"
-                    style="width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 16px;"
+                    style="width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 16px; color: black;"
                     class="@error('email') border-2 border-red-500 @enderror" name="email" value="{{ old('email') }}"
                     required autofocus autocomplete="username">
                 @error('email')
@@ -47,7 +47,7 @@
             <div style="margin-bottom: 20px; text-align: left;">
                 <label for="password" style="display: block; margin-bottom: 5px;">Mot de passe</label>
                 <input id="password" type="password"
-                    style="width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 16px;"
+                    style="width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 16px; color: black;"
                     class="@error('password') border-2 border-red-500 @enderror" name="password" required
                     autocomplete="current-password">
                 @error('password')

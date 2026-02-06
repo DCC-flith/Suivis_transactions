@@ -7,7 +7,8 @@
     <div class="row mb-4">
         <div class="col-md-12">
             <div class="card">
-                <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+                <div
+                    class="card-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
                     <h5 class="mb-0"><i class="fas fa-file-import me-2"></i>Import #{{ $fichier->id }}</h5>
                     <a href="{{ route('imports.index') }}" class="btn btn-secondary btn-sm">
                         <i class="fas fa-arrow-left me-1"></i>Retour
@@ -16,21 +17,26 @@
                 <div class="card-body">
                     <!-- Informations du fichier -->
                     <div class="row mb-4">
-                        <div class="col-md-3 col-sm-6 mb-md-0 mb-3">
+                        <div class="col-md-2 col-sm-6 mb-md-0 mb-3">
                             <strong>Fichier :</strong><br>
                             <code class="small">{{ $fichier->nom_fichier }}</code>
                         </div>
-                        <div class="col-md-3 col-sm-6 mb-md-0 mb-3">
+                        <div class="col-md-2 col-sm-6 mb-md-0 mb-3">
                             <strong>Partenaire :</strong><br>
                             <span class="badge bg-info">{{ $fichier->partenaire->nom }}</span>
                         </div>
-                        <div class="col-md-3 col-sm-6 mb-md-0 mb-3">
-                            <strong>Type :</strong><br>
-                            <span class="badge" style="background-color: {{ $fichier->type === 'manuel' ? '#E81717' : '#6C757D' }}; color: white;">
-                                {{ ucfirst($fichier->type) }}
+                        <div class="col-md-2 col-sm-6 mb-md-0 mb-3">
+                            <strong>Total Lignes :</strong><br>
+                            <span class="badge bg-primary">{{ number_format($fichier->nb_lignes_total) }}</span>
+                        </div>
+                        <div class="col-md-2 col-sm-6 mb-md-0 mb-3">
+                            <strong>Statut :</strong><br>
+                            <span class="badge"
+                                style="background-color: {{ $fichier->statut === 'termine' ? '#198754' : ($fichier->statut === 'en_cours' ? '#FFC107' : '#DC3545') }}; color: {{ $fichier->statut === 'en_cours' ? '#212529' : 'white' }};">
+                                {{ ucfirst(str_replace('_', ' ', $fichier->statut)) }}
                             </span>
                         </div>
-                        <div class="col-md-3 col-sm-6">
+                        <div class="col-md-2 col-sm-6 mb-md-0 mb-3">
                             <strong>Date d'import :</strong><br>
                             {{ $fichier->created_at->format('d/m/Y H:i:s') }}
                         </div>
@@ -38,14 +44,7 @@
 
                     <!-- Statistiques de l'import -->
                     <div class="row mb-4">
-                        <div class="col-md-3 col-sm-6 mb-3">
-                            <div class="card" style="background-color: #E81717; color: white;">
-                                <div class="card-body text-center">
-                                    <h6 class="text-white-50">Total Lignes</h6>
-                                    <h2>{{ number_format($fichier->nb_lignes_total) }}</h2>
-                                </div>
-                            </div>
-                        </div>
+
                         {{-- <div class="col-md-3 col-sm-6 mb-3">
                             <div class="card bg-success text-white">
                                 <div class="card-body text-center">
@@ -62,14 +61,7 @@
                                 </div>
                             </div>
                         </div> --}}
-                        <div class="col-md-3 col-sm-6 mb-3">
-                            <div class="card {{ $fichier->statut === 'termine' ? 'bg-success' : ($fichier->statut === 'en_cours' ? 'bg-warning' : 'bg-danger') }} text-white">
-                                <div class="card-body text-center">
-                                    <h6 class="text-white-50">Statut</h6>
-                                    <h4 class="mb-0">{{ ucfirst(str_replace('_', ' ', $fichier->statut)) }}</h4>
-                                </div>
-                            </div>
-                        </div>
+
                     </div>
 
                     <!-- Barre de progression -->
@@ -80,10 +72,17 @@
                                     <div class="card-body">
                                         <h6>Progression</h6>
                                         @php
-                                            $progress = $fichier->nb_lignes > 0 ? (($fichier->nb_importees + $fichier->nb_erreurs) / $fichier->nb_lignes) * 100 : 0;
+                                            $progress =
+                                                $fichier->nb_lignes > 0
+                                                    ? (($fichier->nb_importees + $fichier->nb_erreurs) /
+                                                            $fichier->nb_lignes) *
+                                                        100
+                                                    : 0;
                                         @endphp
                                         <div class="progress" style="height: 30px;">
-                                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: {{ $progress }}%" aria-valuenow="{{ $progress }}" aria-valuemin="0" aria-valuemax="100">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated"
+                                                role="progressbar" style="width: {{ $progress }}%"
+                                                aria-valuenow="{{ $progress }}" aria-valuemin="0" aria-valuemax="100">
                                                 {{ number_format($progress, 1) }}%
                                             </div>
                                         </div>
@@ -99,7 +98,8 @@
                             <div class="col-md-12">
                                 <div class="card border-danger">
                                     <div class="card-header bg-danger text-white">
-                                        <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Erreurs d'import ({{ count($fichier->erreurs) }})</h6>
+                                        <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Erreurs d'import
+                                            ({{ count($fichier->erreurs) }})</h6>
                                     </div>
                                     <div class="card-body">
                                         <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
@@ -114,9 +114,12 @@
                                                 <tbody>
                                                     @foreach ($fichier->erreurs as $erreur)
                                                         <tr>
-                                                            <td><span class="badge bg-danger">{{ $erreur['ligne'] }}</span></td>
-                                                            <td><span class="text-danger">{{ $erreur['message'] }}</span></td>
-                                                            <td><small><code>{{ is_array($erreur['data']) ? json_encode($erreur['data']) : $erreur['data'] }}</code></small></td>
+                                                            <td><span class="badge bg-danger">{{ $erreur['ligne'] }}</span>
+                                                            </td>
+                                                            <td><span class="text-danger">{{ $erreur['message'] }}</span>
+                                                            </td>
+                                                            <td><small><code>{{ is_array($erreur['data']) ? json_encode($erreur['data']) : $erreur['data'] }}</code></small>
+                                                            </td>
                                                         </tr>
                                                     @endforeach
                                                 </tbody>
@@ -130,33 +133,30 @@
 
                     <!-- Transactions importées -->
                     <div class="card">
-                        <div class="card-header">
+                        {{-- <div class="card-header">
                             <h6 class="mb-0">Transactions importées ({{ $transactions->total() }})</h6>
-                        </div>
+                        </div> --}}
                         <div class="card-body">
                             @if ($transactions->count() > 0)
                                 <div class="table-responsive">
                                     <table class="table-hover table-sm table">
-                                        <thead class="table-light">
-                                            <tr>
-                                                <th>Date</th>
-                                                <th>Compteur</th>
-                                                <th>Référence</th>
-                                                <th>Client</th>
-                                                <th class="text-end">Montant</th>
-                                                <th class="text-end">kWh</th>
-                                                <th class="text-center">Statut</th>
-                                            </tr>
-                                        </thead>
+
                                         <tbody>
                                             @foreach ($transactions as $transaction)
                                                 <tr>
                                                     <td>{{ $transaction->date_transaction->format('d/m H:i') }}</td>
-                                                    <td><code style="font-size: 0.8em;">{{ $transaction->numero_compteur }}</code></td>
+                                                    <td><code
+                                                            style="font-size: 0.8em;">{{ $transaction->numero_compteur }}</code>
+                                                    </td>
                                                     <td><small>{{ $transaction->reference }}</small></td>
-                                                    <td>{{ is_object($transaction->client) ? $transaction->client->nom : (is_string($transaction->client) ? $transaction->client : '-') }}</td>
-                                                    <td class="text-end">{{ number_format($transaction->montant_achat, 0, ',', ' ') }} F</td>
-                                                    <td class="text-end">{{ $transaction->kwh ? number_format($transaction->kwh, 2) : '-' }}</td>
+                                                    <td>{{ is_object($transaction->client) ? $transaction->client->nom : (is_string($transaction->client) ? $transaction->client : '-') }}
+                                                    </td>
+                                                    <td class="text-end">
+                                                        {{ number_format($transaction->montant_achat, 0, ',', ' ') }} F
+                                                    </td>
+                                                    <td class="text-end">
+                                                        {{ $transaction->kwh ? number_format($transaction->kwh, 2) : '-' }}
+                                                    </td>
                                                     <td class="text-center">
                                                         @if ($transaction->echec === false)
                                                             <span class="badge bg-success">Réussie</span>
