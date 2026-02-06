@@ -50,12 +50,10 @@
                                                 style="background-color: #E81717; color: white;">{{ number_format($import->nb_lignes_total) }}</span>
                                         </td>
                                         <td class="text-center">
-                                            <span
-                                                class="badge bg-success">{{ number_format($import->nb_lignes_importees) }}</span>
+                                            <span class="badge bg-success">{{ number_format($import->transactions->count()) }}</span>
                                         </td>
                                         <td class="text-center">
-                                            <span
-                                                class="badge bg-danger">{{ number_format($import->nb_lignes_rejetees) }}</span>
+                                            <span class="badge bg-danger">{{ number_format($import->nb_lignes_total - $import->transactions->count()) }}</span>
                                         </td>
                                         <td class="text-center">
                                             @if ($import->statut === 'termine')

@@ -2,14 +2,14 @@
 
 namespace App\Jobs;
 
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Queue\Queueable;
+use App\Models\Alerte;
+use App\Models\Client;
+use App\Models\CumulVente;
 use App\Models\FichierImport;
 use App\Models\Transaction;
-use App\Models\Client;
-use App\Models\Alerte;
-use App\Models\CumulVente;
 use Carbon\Carbon;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
@@ -35,8 +35,8 @@ class ImportTransactionsJob implements ShouldQueue
         // try {
         $filePath = Storage::path($this->fichierImport->chemin_fichier);
 
-        if (!file_exists($filePath)) {
-            throw new \Exception("Le fichier n'existe pas: " . $filePath);
+        if (! file_exists($filePath)) {
+            throw new \Exception("Le fichier n'existe pas: ".$filePath);
         }
 
         $handle = fopen($filePath, 'r');
@@ -55,22 +55,23 @@ class ImportTransactionsJob implements ShouldQueue
                 $data = $this->parseRow($row);
 
                 // Validation des données
-                if (!$this->validateData($data)) {
+                if (! $this->validateData($data)) {
                     $nbRejetees++;
                     $erreurs[] = "Ligne $nbTotal : Données invalides";
+
                     continue;
                 }
 
                 // Vérifier si la transaction existe déjà (si champ de référence présent)
-                $transactionModel = new Transaction();
+                $transactionModel = new Transaction;
                 $fillable = $transactionModel->getFillable();
 
-                $referenceField = null;
-                if (in_array('reference', $fillable)) {
-                    $referenceField = 'reference';
-                } elseif (in_array('reference_transaction', $fillable)) {
-                    $referenceField = 'reference_transaction';
-                }
+                $referenceField = 'reference';
+                //if (in_array('reference', $fillable)) {
+                     //$referenceField = 'reference';
+                 //} elseif (in_array('reference_transaction', $fillable)) {
+                    // $referenceField = 'reference_transaction';
+                 //}
 
                 if ($referenceField) {
                     $exists = Transaction::where($referenceField, $data['reference_transaction'])->exists();
@@ -78,6 +79,7 @@ class ImportTransactionsJob implements ShouldQueue
                     if ($exists) {
                         $nbRejetees++;
                         $erreurs[] = "Ligne $nbTotal : Transaction déjà importée (réf: {$data['reference_transaction']})";
+
                         continue;
                     }
                 }
@@ -162,10 +164,10 @@ class ImportTransactionsJob implements ShouldQueue
                         'type' => 'transaction_echouee',
                         'message' => "Transaction échouée pour le compteur {$data['numero_compteur']} - Montant: {$data['montant']}",
                         'declencheur' => 'import',
-                        'date_alerte' => now()
+                        'date_alerte' => now(),
                     ];
 
-                    $alerteModel = new Alerte();
+                    $alerteModel = new Alerte;
                     $alerteFillable = $alerteModel->getFillable();
                     $toCreate = array_intersect_key($alerteData, array_flip($alerteFillable));
 
@@ -174,7 +176,7 @@ class ImportTransactionsJob implements ShouldQueue
 
             } catch (\Exception $e) {
                 $nbRejetees++;
-                $erreurs[] = "Ligne $nbTotal : " . $e->getMessage();
+                $erreurs[] = "Ligne $nbTotal : ".$e->getMessage();
                 Log::error("Erreur import ligne $nbTotal", ['error' => $e->getMessage(), 'row' => $row]);
             }
         }
@@ -194,19 +196,19 @@ class ImportTransactionsJob implements ShouldQueue
             'nb_lignes_rejetees' => $nbRejetees,
             'statut' => 'termine',
             'erreurs' => json_encode($erreurs),
-            'date_fin' => now()
+            'date_fin' => now(),
         ];
 
         $toUpdate = array_intersect_key($updateData, array_flip($fillableFichier));
-        if (!empty($toUpdate)) {
+        if (! empty($toUpdate)) {
             $this->fichierImport->update($toUpdate);
         }
 
-        Log::info("Import terminé", [
+        Log::info('Import terminé', [
             'fichier_id' => $this->fichierImport->id,
             'total' => $nbTotal,
             'importees' => $nbImportees,
-            'rejetees' => $nbRejetees
+            'rejetees' => $nbRejetees,
         ]);
 
         // } catch (\Exception $e) {
@@ -240,14 +242,14 @@ class ImportTransactionsJob implements ShouldQueue
             'montant' => floatval(str_replace(',', '.', $row[7] ?? 0)),
             'jeton' => trim($row[8] ?? ''),
             'statut' => (strtolower(trim($row[9] ?? 'non')) === 'oui') ? 'echouee' : 'reussie',
-            'client_nom' => trim($row[10] ?? 'Client inconnu')
+            'client_nom' => trim($row[10] ?? 'Client inconnu'),
         ];
     }
 
     private function validateData($data)
     {
-        return !empty($data['numero_compteur'])
-            && !empty($data['reference_transaction'])
+        return ! empty($data['numero_compteur'])
+            && ! empty($data['reference_transaction'])
             && $data['montant'] > 0;
     }
 
@@ -262,12 +264,12 @@ class ImportTransactionsJob implements ShouldQueue
 
         $cumul = CumulVente::firstOrNew([
             'partenaire_id' => $partenaireId,
-            'date_vente' => $dateImport
+            'date_vente' => $dateImport,
         ]);
 
         $cumul->nb_transactions = $transactions->count();
 
-        $txModel = new Transaction();
+        $txModel = new Transaction;
         $fillable = $txModel->getFillable();
 
         // Déterminer si le modèle utilise 'echec' (bool) ou 'statut' (enum)
@@ -304,4 +306,3 @@ class ImportTransactionsJob implements ShouldQueue
         $cumul->save();
     }
 }
-
