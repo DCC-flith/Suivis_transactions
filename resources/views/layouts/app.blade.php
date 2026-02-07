@@ -33,7 +33,7 @@
             left: 0;
             height: 100vh;
             width: var(--sidebar-width);
-            background: white;
+            background: #dc3545;
             padding-top: 20px;
             overflow-y: auto;
             overflow-x: hidden;
@@ -43,7 +43,7 @@
 
         .sidebar .logo {
             text-align: center;
-            color: #333;
+            color: white;
             padding: 20px;
             margin-bottom: 30px;
         }
@@ -59,7 +59,7 @@
         }
 
         .sidebar .nav-link {
-            color: #333;
+            color: white;
             padding: 12px 25px;
             margin: 5px 15px;
             border-radius: 8px;
@@ -67,14 +67,14 @@
         }
 
         .sidebar .nav-link:hover {
-            background-color: rgba(220, 53, 69, 0.1);
+            background-color: white;
             color: #dc3545;
             transform: translateX(5px);
         }
 
         .sidebar .nav-link.active {
-            background-color: #dc3545;
-            color: white;
+            background-color: white;
+            color: #dc3545;
             font-weight: 600;
         }
 
@@ -137,6 +137,33 @@
             display: flex;
             align-items: center;
             justify-content: center;
+        }
+
+        .pagination .page-link {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .pagination .page-link:hover,
+        .pagination .page-link:focus {
+            color: white;
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .pagination .page-item.active .page-link {
+            color: white;
+            background-color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .pagination .page-item.disabled .page-link {
+            color: #f3a6a6;
+            border-color: #f3a6a6;
+        }
+
+        .pagination-no-summary nav .d-none.flex-sm-fill.d-sm-flex>div:first-child {
+            display: none;
         }
 
         .user-info {
@@ -296,7 +323,7 @@
     <!-- Sidebar -->
     <div id="sidebar" class="sidebar">
         <div class="logo">
-            <img src="{{ asset('images/ceet-logo-c.png') }}" alt="CEET Logo"
+            <img src="{{ asset('images/ceet-logo (1).png') }}" alt="CEET Logo"
                 style="width: 60px; height: auto; margin-bottom: 10px;">
             <div style="font-weight: bold; font-size: 1rem;">SUIVI DES TRANSACTIONS</div>
         </div>
@@ -364,10 +391,12 @@
                     <button type="button" class="btn p-0" data-bs-toggle="modal" data-bs-target="#alertesModal">
                         <i class="fas fa-bell text-gray-600" style="font-size: 1.5rem;"></i>
                         @php
-                            $countNew = \App\Models\Alerte::where('created_at', '>=', now()->subDay())->count();
+                            $lastSeen = session('alertes_last_seen_at') ?? now()->subYears(10);
+                            $countNew = \App\Models\Alerte::where('created_at', '>', $lastSeen)->count();
                         @endphp
                         @if ($countNew > 0)
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                            <span
+                                class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
                                 style="font-size: 0.7rem; padding: 0.25em 0.6em;">
                                 {{ $countNew }}
                                 <span class="visually-hidden">new alerts</span>
@@ -494,6 +523,27 @@
                     toggleSidebar();
                 }
             });
+
+            const alertesModal = document.getElementById('alertesModal');
+            if (alertesModal) {
+                alertesModal.addEventListener('shown.bs.modal', function() {
+                    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute(
+                        'content');
+                    fetch("{{ route('alertes.markAllAsRead') }}", {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRF-TOKEN': csrfToken,
+                            'Accept': 'application/json'
+                        }
+                    }).then(() => {
+                        const badge = document.querySelector(
+                            '.top-bar .position-relative .badge.rounded-pill.bg-danger');
+                        if (badge) {
+                            badge.remove();
+                        }
+                    });
+                });
+            }
         });
     </script>
 

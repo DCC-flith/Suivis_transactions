@@ -145,8 +145,8 @@
                     Affichage de {{ $transactions->firstItem() ?? 0 }} à {{ $transactions->lastItem() ?? 0 }}
                     sur {{ $transactions->total() }} transactions
                 </div>
-                <div>
-                    {{ $transactions->links() }}
+                <div class="pagination-no-summary">
+                    {{ $transactions->links('pagination::bootstrap-5') }}
                 </div>
             </div>
         </div>

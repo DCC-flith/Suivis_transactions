@@ -7,7 +7,8 @@
     <div class="row mb-4">
         <div class="col-md-12">
             <div class="card">
-                <div class="card-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+                <div
+                    class="card-header d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
                     <h5 class="mb-0">
                         <i class="fas fa-receipt me-2"></i>Transaction #{{ $transaction->id }}
                         @if ($transaction->statut === 'reussie')
@@ -54,7 +55,8 @@
                                                 <td><strong>Fichier d'import :</strong></td>
                                                 <td>
                                                     <a href="{{ route('imports.show', $transaction->fichierImport) }}">
-                                                        <i class="fas fa-file me-1"></i>{{ $transaction->fichierImport->nom_fichier }}
+                                                        <i
+                                                            class="fas fa-file me-1"></i>{{ $transaction->fichierImport->nom_fichier }}
                                                     </a>
                                                 </td>
                                             </tr>
@@ -68,36 +70,17 @@
                                     <h6 class="mb-0"><i class="fas fa-user me-2"></i>Informations client</h6>
                                 </div>
                                 <div class="card-body">
-                                    @if ($transaction->client)
+                                    @if (!empty($transaction->client))
                                         <table class="table-sm table-borderless table">
                                             <tr>
                                                 <td width="40%"><strong>Nom :</strong></td>
-                                                <td>{{ $transaction->client->nom }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><strong>Téléphone :</strong></td>
-                                                <td>{{ $transaction->client->telephone ?: '-' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><strong>Email :</strong></td>
-                                                <td>{{ $transaction->client->email ?: '-' }}</td>
-                                            </tr>
-                                            <tr>
-                                                <td><strong>Nombre de compteurs :</strong></td>
-                                                <td>
-                                                    <span class="badge bg-secondary">{{ $transaction->client->transactions()->distinct('numero_compteur')->count('numero_compteur') }}</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td><strong>Total transactions :</strong></td>
-                                                <td>
-                                                    <span class="badge" style="background-color: #E81717; color: white;">{{ $transaction->client->transactions()->count() }}</span>
-                                                </td>
+                                                <td>{{ $transaction->client }}</td>
                                             </tr>
                                         </table>
                                     @else
                                         <div class="alert alert-warning mb-0">
-                                            <i class="fas fa-exclamation-triangle me-2"></i>Aucune information client disponible
+                                            <i class="fas fa-exclamation-triangle me-2"></i>Aucune information client
+                                            disponible
                                         </div>
                                     @endif
                                 </div>
@@ -120,7 +103,9 @@
                                             <td><strong>kWh vendus :</strong></td>
                                             <td>
                                                 @if ($transaction->kwh)
-                                                    <span class="text-success fs-5 fw-bold">{{ number_format($transaction->kwh, 2) }} kWh</span>
+                                                    <span
+                                                        class="text-success fs-5 fw-bold">{{ number_format($transaction->kwh, 2) }}
+                                                        kWh</span>
                                                 @else
                                                     <span class="text-muted">Non disponible</span>
                                                 @endif
@@ -142,20 +127,30 @@
                                     <div class="mt-3">
                                         <h6 class="text-muted">Historique de ce compteur</h6>
                                         @php
-                                            $historiqueCompteur = \App\Models\Transaction::where('numero_compteur', $transaction->numero_compteur)->where('id', '!=', $transaction->id)->latest('date_transaction')->limit(5)->get();
+                                            $historiqueCompteur = \App\Models\Transaction::where(
+                                                'numero_compteur',
+                                                $transaction->numero_compteur,
+                                            )
+                                                ->where('id', '!=', $transaction->id)
+                                                ->latest('date_transaction')
+                                                ->limit(5)
+                                                ->get();
                                         @endphp
 
                                         @if ($historiqueCompteur->count() > 0)
                                             <div class="list-group list-group-flush">
                                                 @foreach ($historiqueCompteur as $hist)
-                                                    <a href="{{ route('transactions.show', $hist) }}" class="list-group-item list-group-item-action py-2">
+                                                    <a href="{{ route('transactions.show', $hist) }}"
+                                                        class="list-group-item list-group-item-action py-2">
                                                         <div class="d-flex justify-content-between align-items-center">
                                                             <small>
                                                                 {{ $hist->date_transaction->format('d/m/Y') }}
-                                                                <span class="badge bg-light text-dark">{{ $hist->partenaire->code }}</span>
+                                                                <span
+                                                                    class="badge bg-light text-dark">{{ $hist->partenaire->code }}</span>
                                                             </small>
                                                             <div>
-                                                                <span class="fw-bold">{{ number_format($hist->montant) }} F</span>
+                                                                <span class="fw-bold">{{ number_format($hist->montant) }}
+                                                                    F</span>
                                                                 @if ($hist->statut === 'reussie')
                                                                     <i class="fas fa-check-circle text-success ms-1"></i>
                                                                 @else
@@ -175,22 +170,26 @@
 
                             <div class="card">
                                 <div class="card-header bg-light">
-                                    <h6 class="mb-0"><i class="fas fa-money-bill-wave me-2"></i>Informations financières</h6>
+                                    <h6 class="mb-0"><i class="fas fa-money-bill-wave me-2"></i>Informations financières
+                                    </h6>
                                 </div>
                                 <div class="card-body text-center">
                                     <h6 class="text-muted mb-2">Montant de la transaction</h6>
-                                    <h1 class="display-4 {{ $transaction->statut === 'reussie' ? 'text-success' : 'text-danger' }} mb-3">
-                                        {{ number_format($transaction->montant, 0, ',', ' ') }} FCFA
+                                    <h1
+                                        class="display-4 {{ $transaction->statut === 'reussie' ? 'text-success' : 'text-danger' }} mb-3">
+                                        {{ number_format($transaction->montant_achat, 0, ',', ' ') }} FCFA
                                     </h1>
 
-                                    @if ($transaction->kwh && $transaction->statut === 'reussie')
+                                    {{-- @if ($transaction->kwh && $transaction->statut === 'reussie')
                                         <div class="alert alert-info mb-0">
                                             <small>
                                                 <i class="fas fa-calculator me-1"></i>
-                                                Prix par kWh : <strong>{{ number_format($transaction->montant / $transaction->kwh, 0) }} FCFA/kWh</strong>
+                                                Prix par kWh :
+                                                <strong>{{ number_format($transaction->montant / $transaction->kwh, 0) }}
+                                                    FCFA/kWh</strong>
                                             </small>
                                         </div>
-                                    @endif
+                                    @endif --}}
                                 </div>
                             </div>
                         </div>
@@ -202,7 +201,8 @@
                             <div class="col-md-12">
                                 <div class="card border-danger">
                                     <div class="card-header bg-danger text-white">
-                                        <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Message d'erreur</h6>
+                                        <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Message d'erreur
+                                        </h6>
                                     </div>
                                     <div class="card-body">
                                         <code class="text-danger">{{ $transaction->message_erreur }}</code>

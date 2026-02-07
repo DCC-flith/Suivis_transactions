@@ -204,6 +204,22 @@ class ImportTransactionsJob implements ShouldQueue
             $this->fichierImport->update($toUpdate);
         }
 
+        if ($nbRejetees > 0) {
+            $alerteData = [
+                'partenaire_id' => $this->fichierImport->partenaire_id,
+                'type' => 'fichier_import',
+                'message' => "Import #{$this->fichierImport->id} terminé avec {$nbRejetees} lignes rejetées",
+                'declencheur' => 'import',
+                'date_alerte' => now(),
+            ];
+
+            $alerteModel = new Alerte;
+            $alerteFillable = $alerteModel->getFillable();
+            $toCreate = array_intersect_key($alerteData, array_flip($alerteFillable));
+
+            Alerte::create($toCreate);
+        }
+
         Log::info('Import terminé', [
             'fichier_id' => $this->fichierImport->id,
             'total' => $nbTotal,

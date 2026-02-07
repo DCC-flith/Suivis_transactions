@@ -39,6 +39,35 @@ class Transaction extends Model
         'echec' => 'boolean',
     ];
 
+    public function getJetonAttribute($value)
+    {
+        $trimmed = trim((string) $value);
+        if ($trimmed === '') {
+            return $trimmed;
+        }
+
+        $normalized = str_replace(',', '.', $trimmed);
+        if (! preg_match('/^([0-9]+)(?:\.(\d+))?[eE]([+-]?\d+)$/', $normalized, $matches)) {
+            return $trimmed;
+        }
+
+        $integerPart = $matches[1];
+        $fractionalPart = $matches[2] ?? '';
+        $exponent = (int) $matches[3];
+        $digits = $integerPart . $fractionalPart;
+        $position = strlen($integerPart) + $exponent;
+
+        if ($position <= 0) {
+            return '0.' . str_repeat('0', abs($position)) . $digits;
+        }
+
+        if ($position >= strlen($digits)) {
+            return $digits . str_repeat('0', $position - strlen($digits));
+        }
+
+        return substr($digits, 0, $position) . '.' . substr($digits, $position);
+    }
+
     /**
      * Relations
      */
@@ -59,6 +88,11 @@ class Transaction extends Model
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    public function getStatutAttribute(): string
+    {
+        return $this->echec ? 'echouee' : 'reussie';
     }
 
     /**

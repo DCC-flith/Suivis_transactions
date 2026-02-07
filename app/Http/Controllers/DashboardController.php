@@ -12,12 +12,10 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $aujourdhui = Carbon::today();
         $hier = Carbon::yesterday();
 
         // dd($aujourdhui, $hier);
 
-        // Statistiques du jour précédent
         $transactionsHier = Transaction::whereDate('date_transaction', $hier)->get();
 
         $montantTotal = $transactionsHier
@@ -41,7 +39,7 @@ class DashboardController extends Controller
 
         // dd($statsHier);
 
-        // Transactions par partenaire (hier)
+        // Transactions par partenaire
         $transactionsParPartenaire = Transaction::with('partenaire')
             ->whereDate('date_transaction', $hier)
             ->select(

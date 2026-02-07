@@ -135,7 +135,7 @@
                                         <td><small>{{ $transaction->partenaire->code }}</small></td>
                                         <td><code style="font-size: 0.8em;">{{ $transaction->numero_compteur }}</code></td>
                                         <td><small>{{ $transaction->reference_transaction }}</small></td>
-                                        <td>{{ $transaction->client ? $transaction->client->nom : '-' }}</td>
+                                        <td>{{ $transaction->client ?? '-' }}</td>
                                         <td class="text-end">{{ number_format($transaction->montant, 0, ',', ' ') }}</td>
                                         <td class="text-center">
                                             @if($transaction->statut === 'reussie')

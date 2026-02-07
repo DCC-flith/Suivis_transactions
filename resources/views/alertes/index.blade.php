@@ -5,32 +5,12 @@
 
 @section('content')
 <div class="row mb-4">
-    <div class="col-md-3">
-        <div class="card bg-info text-white">
-            <div class="card-body">
-                <h6 class="text-white-50">Total Alertes</h6>
-                <h2 class="mb-0">{{ number_format($stats['total']) }}</h2>
-            </div>
+    <div class="col-12">
+        <div class="d-flex flex-wrap gap-4 text-muted">
+            <div><strong>Total alertes :</strong> {{ number_format($stats['total']) }}</div>
+            <div><strong>Récentes (24h) :</strong> {{ number_format($stats['recentes']) }}</div>
+            <div><strong>Types :</strong> {{ number_format($stats['types_count']) }}</div>
         </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-warning text-white">
-            <div class="card-body">
-                <h6 class="text-white-50">Récentes (24h)</h6>
-                <h2 class="mb-0">{{ number_format($stats['recentes']) }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3">
-        <div class="card bg-danger text-white">
-            <div class="card-body">
-                <h6 class="text-white-50">Types</h6>
-                <h2 class="mb-0">{{ number_format($stats['types_count']) }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-3 d-flex align-items-center">
-        <!-- Placeholder to keep layout consistent; no 'marquer lu' feature in current schema -->
     </div>
 </div>
 
@@ -144,10 +124,15 @@
             </div>
 
             <!-- Pagination -->
-            <div class="mt-4">
-                {{ $alertes->withQueryString()->links() }}
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-4 gap-2">
+                <div class="text-muted small">
+                    Affichage de {{ $alertes->firstItem() ?? 0 }} à {{ $alertes->lastItem() ?? 0 }}
+                    sur {{ $alertes->total() }} alertes
+                </div>
+                <div class="pagination-no-summary">
+                    {{ $alertes->withQueryString()->links('pagination::bootstrap-5') }}
+                </div>
             </div>
         </div>
     </div>
 @endsection
-

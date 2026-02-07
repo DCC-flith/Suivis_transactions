@@ -51,6 +51,8 @@ class AlerteController extends Controller
                 ->pluck('total', 'type')
         ];
 
+        $request->session()->put('alertes_last_seen_at', now());
+
         return view('alertes.index', compact('alertes', 'partenaires', 'stats'));
     }
 
@@ -60,6 +62,8 @@ class AlerteController extends Controller
     public function show(Alerte $alerte)
     {
         $alerte->load('partenaire');
+
+        request()->session()->put('alertes_last_seen_at', now());
 
         return view('alertes.show', compact('alerte'));
     }
@@ -100,5 +104,12 @@ class AlerteController extends Controller
         return redirect()
             ->route('alertes.show', $alerte)
             ->with('success', 'Alerte mise à jour avec succès');
+    }
+
+    public function markAllAsRead(Request $request)
+    {
+        $request->session()->put('alertes_last_seen_at', now());
+
+        return response()->json(['status' => 'ok']);
     }
 }

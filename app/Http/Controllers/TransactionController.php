@@ -16,25 +16,12 @@ class TransactionController extends Controller
     {
         $query = Transaction::with('partenaire', 'client');
 
-        // Filtres
-        if ($request->filled('partenaire_id')) {
-            $query->where('partenaire_id', $request->partenaire_id);
-        }
-
-        if ($request->filled('echec')) {
-            $query->where('echec', $request->echec);
-        }
-
-        if ($request->filled('date_debut') && $request->filled('date_fin')) {
-            $query->whereBetween('date_transaction', [
-                $request->date_debut,
-                $request->date_fin
-            ]);
-        }
+        $this->applyFilters($request, $query);
 
         $transactions = $query
             ->orderBy('date_transaction', 'desc')
-            ->paginate(50);
+            ->paginate(15)
+            ->appends($request->except('page'));
 
         $partenaires = Partenaire::orderBy('nom')->get();
 
@@ -58,20 +45,7 @@ class TransactionController extends Controller
     {
         $query = Transaction::with('partenaire');
 
-        if ($request->filled('partenaire_id')) {
-            $query->where('partenaire_id', $request->partenaire_id);
-        }
-
-        if ($request->filled('echec')) {
-            $query->where('echec', $request->echec);
-        }
-
-        if ($request->filled('date_debut') && $request->filled('date_fin')) {
-            $query->whereBetween('date_transaction', [
-                $request->date_debut,
-                $request->date_fin
-            ]);
-        }
+        $this->applyFilters($request, $query);
 
         $transactions = $query
             ->orderBy('date_transaction', 'desc')
@@ -125,6 +99,47 @@ class TransactionController extends Controller
 
         return response()->stream($callback, 200, $headers);
     }
+
+    private function applyFilters(Request $request, $query): void
+    {
+        if ($request->filled('partenaire_id')) {
+            $query->where('partenaire_id', $request->partenaire_id);
+        }
+
+        if ($request->filled('statut')) {
+            if ($request->statut === 'reussie') {
+                $query->where('echec', false);
+            } elseif ($request->statut === 'echouee') {
+                $query->where('echec', true);
+            } elseif ($request->statut === 'en_attente') {
+                $query->whereNull('echec');
+            }
+        } elseif ($request->filled('echec')) {
+            $query->where('echec', $request->echec);
+        }
+
+        if ($request->filled('numero_compteur')) {
+            $query->where('numero_compteur', 'like', '%' . $request->numero_compteur . '%');
+        }
+
+        if ($request->filled('date_debut') || $request->filled('date_fin')) {
+            try {
+                $debut = $request->filled('date_debut')
+                    ? Carbon::parse($request->date_debut)->startOfDay()
+                    : null;
+                $fin = $request->filled('date_fin')
+                    ? Carbon::parse($request->date_fin)->endOfDay()
+                    : null;
+
+                if ($debut && $fin) {
+                    $query->whereBetween('date_transaction', [$debut, $fin]);
+                } elseif ($debut) {
+                    $query->where('date_transaction', '>=', $debut);
+                } elseif ($fin) {
+                    $query->where('date_transaction', '<=', $fin);
+                }
+            } catch (\Exception $e) {
+            }
+        }
+    }
 }
-
-

@@ -38,6 +38,12 @@
             height: 300px !important;
         }
 
+        #chartTaux {
+            max-width: 220px;
+            max-height: 220px;
+            margin: 0 auto;
+        }
+
         /* Table */
         .table-hover tbody tr:hover {
             background-color: rgba(220, 53, 69, 0.05);
@@ -343,7 +349,8 @@
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: true,
+                maintainAspectRatio: false,
+                aspectRatio: 1,
                 plugins: {
                     legend: {
                         position: 'bottom'
