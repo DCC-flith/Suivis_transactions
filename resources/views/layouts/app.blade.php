@@ -344,9 +344,16 @@
                 href="{{ route('alertes.index') }}">
                 <i class="fas fa-bell"></i> Alertes
             </a>
+            {{-- Lien Rapports commenté temporairement
             <a class="nav-link {{ request()->routeIs('rapports.*') ? 'active' : '' }}"
                 href="{{ route('rapports.index') }}">
                 <i class="fas fa-chart-bar"></i> Rapports
+            </a>
+            --}}
+
+            <a class="nav-link {{ request()->routeIs('statistiques.*') ? 'active' : '' }}"
+                href="{{ route('statistiques.index') }}">
+                <i class="fas fa-chart-line"></i> Statistiques
             </a>
             <hr style="border-color: rgba(0,0,0,0.2); margin: 20px 15px;">
 

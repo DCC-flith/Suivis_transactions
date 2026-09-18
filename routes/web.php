@@ -7,6 +7,7 @@ use App\Http\Controllers\AlerteController;
 use App\Http\Controllers\RapportController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\StatistiqueController;
 use Illuminate\Support\Facades\Route;
 
 // Authentification requise pour toutes les routes
@@ -51,6 +52,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Utilisateurs (réservé aux admins)
     Route::resource('users', UserController::class)->middleware('role:admin');
+
+    // Statistiques
+    Route::prefix('statistiques')->name('statistiques.')->group(function () {
+        Route::get('/', [StatistiqueController::class, 'index'])->name('index');
+        Route::get('/data', [StatistiqueController::class, 'data'])->name('data');
+    });
 });
 
 require __DIR__ . '/auth.php';
