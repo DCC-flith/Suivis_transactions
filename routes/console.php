@@ -1,13 +1,13 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
-use Illuminate\Support\Facades\Schedule;
 use App\Jobs\ImportTransactionsJob;
 use App\Models\FichierImport;
 use App\Models\Partenaire;
 use Carbon\Carbon;
+use Illuminate\Foundation\Inspiring;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Facades\Storage;
 
 Artisan::command('inspire', function () {
@@ -19,14 +19,14 @@ Schedule::call(function () {
     $partenaires = Partenaire::orderBy('nom')->get();
 
     foreach ($partenaires as $partenaire) {
-        $importPath = storage_path('app/imports/auto/' . $partenaire->code);
+        $importPath = storage_path('app/imports/auto/'.$partenaire->code);
 
-        if (!is_dir($importPath)) {
+        if (! is_dir($importPath)) {
             continue;
         }
 
         // Chercher les fichiers CSV du jour précédent
-        $files = glob($importPath . '/*.csv');
+        $files = glob($importPath.'/*.csv');
 
         foreach ($files as $filePath) {
             $filename = basename($filePath);
@@ -36,9 +36,9 @@ Schedule::call(function () {
                 ->where('partenaire_id', $partenaire->id)
                 ->exists();
 
-            if (!$exists) {
+            if (! $exists) {
                 // Copier le fichier vers le storage Laravel
-                $newPath = 'imports/' . $filename;
+                $newPath = 'imports/'.$filename;
                 Storage::put($newPath, file_get_contents($filePath));
 
                 // Créer l'enregistrement d'import
@@ -50,15 +50,15 @@ Schedule::call(function () {
                     'date_import' => Carbon::yesterday(),
                     'statut' => 'en_cours',
                     'nb_lignes_total' => 0,
-                    'nom_partenaire' => $partenaire->nom
+                    'nom_partenaire' => $partenaire->nom,
                 ]);
 
                 // Lancer le job d'import
                 ImportTransactionsJob::dispatch($fichierImport);
 
-                Log::info("Import automatique lancé", [
+                Log::info('Import automatique lancé', [
                     'partenaire' => $partenaire->nom,
-                    'fichier' => $filename
+                    'fichier' => $filename,
                 ]);
             }
         }
@@ -71,7 +71,7 @@ Schedule::call(function () {
     $deleted = \App\Models\Alerte::where('created_at', '<', now()->subDays(30))
         ->delete();
 
-    Log::info("Nettoyage des alertes", ['deleted' => $deleted]);
+    Log::info('Nettoyage des alertes', ['deleted' => $deleted]);
 })->weekly()->name('nettoyage-alertes')
     ->description('Suppression des alertes de plus de 30 jours');
 
@@ -84,7 +84,7 @@ Schedule::call(function () {
         $rapport = \App\Models\Rapport::create([
             'partenaire_id' => $partenaire->id,
             'type' => 'mensuel',
-            'titre' => 'Rapport mensuel ' . $moisPrecedent->format('F Y'),
+            'titre' => 'Rapport mensuel '.$moisPrecedent->format('F Y'),
             'date_debut' => $moisPrecedent->startOfMonth(),
             'date_fin' => $moisPrecedent->endOfMonth(),
         ]);
@@ -102,6 +102,6 @@ Schedule::call(function () {
         ]);
     }
 
-    Log::info("Rapports mensuels générés");
+    Log::info('Rapports mensuels générés');
 })->monthlyOn(1, '09:00')->name('generation-rapports-mensuels')
     ->description('Génération automatique des rapports mensuels');

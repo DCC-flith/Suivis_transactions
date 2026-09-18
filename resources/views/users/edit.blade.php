@@ -91,7 +91,7 @@
 
                             <div class="row">
                                 <div class="col-md-12 text-center">
-                                    <button type="submit" class="btn btn-danger px-5 py-2">Mettre à jour
+                                    <button type="submit" class="btn btn-primary px-5 py-2">Mettre à jour
                                         l'utilisateur</button>
                                 </div>
                             </div>

@@ -9,7 +9,7 @@
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="fas fa-file-import me-2"></i>Historique des imports</h5>
-                    <a href="{{ route('imports.create') }}" class="btn btn-danger btn-sm">
+                    <a href="{{ route('imports.create') }}" class="btn btn-primary btn-sm">
                         <i class="fas fa-upload me-1"></i>Nouvel import
                     </a>
                 </div>
@@ -47,7 +47,7 @@
                                         </td>
                                         <td class="text-center">
                                             <span class="badge"
-                                                style="background-color: #E81717; color: white;">{{ number_format($import->nb_lignes_total) }}</span>
+                                                style="background-color: var(--ceet-primary); color: white;">{{ number_format($import->nb_lignes_total) }}</span>
                                         </td>
                                         <td class="text-center">
                                             <span class="badge bg-success">{{ number_format($import->transactions->count()) }}</span>
@@ -71,8 +71,8 @@
                                             @endif
                                         </td>
                                         <td class="text-center">
-                                            <a href="{{ route('imports.show', $import) }}"
-                                                class="btn btn-sm btn-outline-primary">
+                                            <a href="{{ route('imports.show', $import) }}" class="icon-button"
+                                                title="Voir le détail" aria-label="Voir le détail">
                                                 <i class="fas fa-eye"></i>
                                             </a>
                                         </td>

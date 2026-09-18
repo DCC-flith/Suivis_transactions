@@ -14,6 +14,7 @@ class UserController extends Controller
     public function index()
     {
         $users = User::latest()->paginate(10);
+
         return view('users.index', compact('users'));
     }
 
@@ -23,6 +24,7 @@ class UserController extends Controller
     public function create()
     {
         $roles = ['admin', 'partenaire', 'gestionnaire'];
+
         return view('users.create', compact('roles'));
     }
 
@@ -63,6 +65,7 @@ class UserController extends Controller
     public function edit(User $user)
     {
         $roles = ['admin', 'partenaire', 'gestionnaire'];
+
         return view('users.edit', compact('user', 'roles'));
     }
 
@@ -73,7 +76,7 @@ class UserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
             'role' => 'required|string|in:admin,partenaire,gestionnaire',
         ]);
 

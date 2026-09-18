@@ -7,28 +7,29 @@
     <style>
         /* Stat Cards */
         .stat-card {
-            border-radius: 12px;
-            transition: all 0.3s ease;
-            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
 
         .stat-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 24px rgba(43, 36, 32, 0.1);
         }
 
         .stat-card .card-body {
-            padding: 25px;
+            padding: 22px 25px;
+            position: relative;
+            z-index: 1;
         }
 
         .stat-card h6 {
-            font-size: 0.9rem;
+            font-size: 0.82rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
+            color: var(--ceet-text-label);
         }
 
         .stat-card h2 {
-            font-size: 2.5rem;
+            font-size: 2.3rem;
             font-weight: 700;
         }
 
@@ -46,7 +47,7 @@
 
         /* Table */
         .table-hover tbody tr:hover {
-            background-color: rgba(220, 53, 69, 0.05);
+            background-color: rgba(232, 89, 12, 0.05);
         }
 
         .table {
@@ -55,8 +56,8 @@
 
         .table th {
             font-weight: 600;
-            color: #495057;
-            border-bottom: 2px solid #dee2e6;
+            color: var(--ceet-text-label);
+            border-bottom: 2px solid var(--ceet-border);
             padding: 15px;
         }
 
@@ -67,19 +68,13 @@
 
         /* Alerts */
         .alert {
-            border-radius: 8px;
+            border-radius: 10px;
             border: none;
             padding: 15px;
             margin-bottom: 12px;
         }
 
         /* Card headers */
-        .card-header {
-            background-color: white;
-            border-bottom: 1px solid #e9ecef;
-            padding: 20px 25px;
-        }
-
         .card-body {
             padding: 25px;
         }
@@ -94,66 +89,43 @@
         </div>
 
         <div class="col-md-3 mb-4">
-            <div class="card stat-card" style="background-color: #ec4e4e; color: white;">
+            <div class="card stat-card kpi-card h-100" style="--kpi-color: var(--ceet-primary);">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-white-50 mb-1">Total Transactions</h6>
-                            <h2 class="mb-0">{{ number_format($statsHier['total']) }}</h2>
-                        </div>
-                        <div class="fs-1 opacity-50">
-                            <i class="fas fa-exchange-alt"></i>
-                        </div>
-                    </div>
+                    <h6 class="mb-1">Total Transactions</h6>
+                    <h2 class="mb-0" style="color: var(--ceet-primary);">{{ number_format($statsHier['total']) }}</h2>
                 </div>
+                <i class="fas fa-exchange-alt kpi-watermark"></i>
             </div>
         </div>
 
         <div class="col-md-3 mb-4">
-            <div class="card stat-card bg-success text-white">
+            <div class="card stat-card kpi-card h-100" style="--kpi-color: #198754;">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-white-50 mb-1">Réussies</h6>
-                            <h2 class="mb-0">{{ number_format($statsHier['reussies']) }}</h2>
-                        </div>
-                        <div class="fs-1 opacity-50">
-                            <i class="fas fa-check-circle"></i>
-                        </div>
-                    </div>
+                    <h6 class="mb-1">Réussies</h6>
+                    <h2 class="mb-0 text-success">{{ number_format($statsHier['reussies']) }}</h2>
                 </div>
+                <i class="fas fa-check-circle kpi-watermark"></i>
             </div>
         </div>
 
         <div class="col-md-3 mb-4">
-            <div class="card stat-card bg-danger text-white">
+            <div class="card stat-card kpi-card h-100" style="--kpi-color: #dc3545;">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-white-50 mb-1">Échouées</h6>
-                            <h2 class="mb-0">{{ number_format($statsHier['echouees']) }}</h2>
-                        </div>
-                        <div class="fs-1 opacity-50">
-                            <i class="fas fa-times-circle"></i>
-                        </div>
-                    </div>
+                    <h6 class="mb-1">Échouées</h6>
+                    <h2 class="mb-0 text-danger">{{ number_format($statsHier['echouees']) }}</h2>
                 </div>
+                <i class="fas fa-times-circle kpi-watermark"></i>
             </div>
         </div>
 
         <div class="col-md-3 mb-4">
-            <div class="card stat-card" style="background-color: #ecc060; color: white;">
+            <div class="card stat-card kpi-card h-100" style="--kpi-color: var(--ceet-accent);">
                 <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center">
-                        <div>
-                            <h6 class="text-white-50 mb-1">Montant Total</h6>
-                            <h2 class="mb-0">{{ number_format($statsHier['montant_achat_total'], 0, ',', ' ') }} F</h2>
-                        </div>
-                        <div class="fs-1 opacity-50">
-                            <i class="fas fa-coins"></i>
-                        </div>
-                    </div>
+                    <h6 class="mb-1">Montant Total</h6>
+                    <h2 class="mb-0" style="color: var(--ceet-primary-dark);">
+                        {{ number_format($statsHier['montant_achat_total'], 0, ',', ' ') }} F</h2>
                 </div>
+                <i class="fas fa-coins kpi-watermark"></i>
             </div>
         </div>
     </div>
@@ -217,7 +189,7 @@
                                         </td>
                                         <td class="text-center">
                                             <span class="badge"
-                                                style="background-color: #E81717; color: white;">{{ number_format($stat->total) }}</span>
+                                                style="background-color: var(--ceet-primary); color: white;">{{ number_format($stat->total) }}</span>
                                         </td>
                                         <td class="text-center">
                                             <span class="badge bg-success">{{ number_format($stat->reussies) }}</span>
@@ -267,10 +239,17 @@
                 <div class="card-body">
                     <div style="max-height: 400px; overflow-y: auto;">
                         @forelse($alertes as $alerte)
-                            <div
-                                class="alert alert-{{ $alerte->priorite === 'haute' ? 'danger' : ($alerte->priorite === 'moyenne' ? 'warning' : 'info') }}">
+                            @php
+                                [$alerteVariant, $alerteLabel] = match ($alerte->type) {
+                                    'transaction_echouee' => ['danger', 'Transaction échouée'],
+                                    'anomalie' => ['danger', 'Anomalie détectée'],
+                                    'fichier_import' => ['warning', 'Import de fichier'],
+                                    default => ['info', 'Alerte'],
+                                };
+                            @endphp
+                            <div class="alert alert-{{ $alerteVariant }}">
                                 <div class="d-flex justify-content-between align-items-start">
-                                    <strong>{{ $alerte->titre }}</strong>
+                                    <strong>{{ $alerteLabel }}</strong>
                                     <small>{{ $alerte->date_alerte->diffForHumans() }}</small>
                                 </div>
                                 <small>{{ $alerte->message }}</small>
@@ -302,8 +281,8 @@
                 datasets: [{
                         label: 'Total',
                         data: @json(array_column($derniersSeptJours, 'total')),
-                        borderColor: 'rgb(13, 110, 253)',
-                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        borderColor: 'rgb(232, 89, 12)',
+                        backgroundColor: 'rgba(232, 89, 12, 0.1)',
                         tension: 0.4
                     },
                     {

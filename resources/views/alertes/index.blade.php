@@ -64,7 +64,7 @@
                 </div>
 
                     <div class="col-md-1 d-flex align-items-end">
-                        <button type="submit" class="btn btn-danger w-100">
+                        <button type="submit" class="btn btn-primary w-100">
                             <i class="fas fa-search"></i>
                         </button>
                     </div>
@@ -78,6 +78,14 @@
                         class="list-group-item list-group-item-action {{ $alerte->created_at->gt(now()->subDay()) ? 'list-group-item-warning' : '' }}">
                         <div class="d-flex w-100 justify-content-between align-items-start">
                             <div class="flex-grow-1">
+                                @php
+                                    [$typeIcon, $typeLabel, $typeBadge] = match ($alerte->type) {
+                                        'transaction_echouee' => ['exclamation-triangle', 'Transaction échouée', 'bg-danger'],
+                                        'anomalie' => ['exclamation-circle', 'Anomalie détectée', 'bg-danger'],
+                                        'fichier_import' => ['file-import', 'Import de fichier', 'bg-warning text-dark'],
+                                        default => ['info-circle', 'Autre', 'bg-secondary'],
+                                    };
+                                @endphp
                                 <div class="d-flex align-items-center mb-2">
                                     @if($alerte->created_at->gt(now()->subDay()))
                                         <span class="badge bg-warning text-dark me-2">
@@ -85,26 +93,18 @@
                                         </span>
                                     @endif
 
-                                    @if ($alerte->type === 'haute')
-                                        <span class="badge bg-danger me-2">
-                                            <i class="fas fa-exclamation-triangle me-1"></i>Haute priorité
-                                        </span>
-                                    @elseif($alerte->type === 'moyenne')
-                                        <span class="badge bg-warning text-dark me-2">Moyenne</span>
-                                    @else
-                                        <span class="badge bg-info me-2">Basse</span>
-                                    @endif
-
-                                    <span
-                                        class="badge bg-secondary me-2">{{ ucfirst(str_replace('_', ' ', $alerte->type)) }}</span>
+                                    <span class="badge {{ $typeBadge }} me-2">
+                                        <i class="fas fa-{{ $typeIcon }} me-1"></i>{{ $typeLabel }}
+                                    </span>
 
                                     @if ($alerte->partenaire)
-                                        <span class="badge"
-                                            style="background-color: #E81717; color: white;">{{ $alerte->partenaire->nom }}</span>
+                                        <span class="badge" style="background-color: var(--ceet-primary); color: white;">
+                                            {{ $alerte->partenaire->nom }}
+                                        </span>
                                     @endif
                                 </div>
 
-                                <h5 class="mb-1">{{ $alerte->message }}</h5>
+                                <h5 class="mb-1">{{ $typeLabel }}</h5>
                                 <p class="mb-1 text-muted">{{ $alerte->message }}</p>
                             </div>
 

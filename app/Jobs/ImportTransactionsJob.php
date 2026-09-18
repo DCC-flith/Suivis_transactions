@@ -40,14 +40,14 @@ class ImportTransactionsJob implements ShouldQueue
         }
 
         $handle = fopen($filePath, 'r');
-        $header = fgetcsv($handle, 0, ';'); // Skip header with ';' as delimiter
+        $header = fgetcsv($handle, 0, ';', '"', '\\'); // Skip header with ';' as delimiter
 
         $nbTotal = 0;
         $nbImportees = 0;
         $nbRejetees = 0;
         $erreurs = [];
 
-        while (($row = fgetcsv($handle, 0, ';')) !== false) {
+        while (($row = fgetcsv($handle, 0, ';', '"', '\\')) !== false) {
             $nbTotal++;
 
             try {
@@ -67,11 +67,11 @@ class ImportTransactionsJob implements ShouldQueue
                 $fillable = $transactionModel->getFillable();
 
                 $referenceField = 'reference';
-                //if (in_array('reference', $fillable)) {
-                     //$referenceField = 'reference';
-                 //} elseif (in_array('reference_transaction', $fillable)) {
-                    // $referenceField = 'reference_transaction';
-                 //}
+                // if (in_array('reference', $fillable)) {
+                // $referenceField = 'reference';
+                // } elseif (in_array('reference_transaction', $fillable)) {
+                // $referenceField = 'reference_transaction';
+                // }
 
                 if ($referenceField) {
                     $exists = Transaction::where($referenceField, $data['reference_transaction'])->exists();
@@ -195,7 +195,7 @@ class ImportTransactionsJob implements ShouldQueue
             'nb_lignes_importees' => $nbImportees,
             'nb_lignes_rejetees' => $nbRejetees,
             'statut' => 'termine',
-            'erreurs' => json_encode($erreurs),
+            'erreurs' => $erreurs,
             'date_fin' => now(),
         ];
 

@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Partenaire extends Model
 {
@@ -19,7 +19,7 @@ class Partenaire extends Model
         'email',
         'mot_de_passe',
         'type',
-        'code_partenaire',
+        'code',
     ];
 
     /**
@@ -63,4 +63,3 @@ class Partenaire extends Model
         return $this->hasMany(Rapport::class);
     }
 }
-

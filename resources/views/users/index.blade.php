@@ -8,10 +8,12 @@
         <div class="row">
             <div class="col-md-12">
                 <div class="card">
-                    <div class="card-header bg-white">
+                    <div class="card-header">
                         <div class="d-flex justify-content-between align-items-center">
-                            <h3 class="card-title">Gestion des Utilisateurs</h3>
-                            <a href="{{ route('users.create') }}" class="btn btn-danger">Créer un utilisateur</a>
+                            <h3 class="card-title mb-0"><i class="fas fa-users-cog me-2"></i>Gestion des Utilisateurs</h3>
+                            <a href="{{ route('users.create') }}" class="btn btn-primary">
+                                <i class="fas fa-user-plus me-1"></i>Créer un utilisateur
+                            </a>
                         </div>
                     </div>
                     <!-- /.card-header -->
@@ -35,21 +37,30 @@
                                             <td>{{ $user->name }}</td>
                                             <td>{{ $user->email }}</td>
                                             <td>
+                                                @php
+                                                    $roleBadge = match ($user->role) {
+                                                        'admin' => 'var(--ceet-primary)',
+                                                        'partenaire' => 'var(--ceet-accent)',
+                                                        default => 'var(--ceet-info)',
+                                                    };
+                                                @endphp
                                                 <span class="badge"
-                                                    style="background-color: {{ $user->role == 'admin' ? '#E81717' : ($user->role == 'partenaire' ? '#FFC107' : '#E81717') }}; color: white;">
+                                                    style="background-color: {{ $roleBadge }}; color: white;">
                                                     {{ ucfirst($user->role) }}
                                                 </span>
                                             </td>
                                             <td>{{ $user->created_at->format('d/m/Y') }}</td>
                                             <td class="d-flex gap-2">
-                                                <a href="{{ route('users.edit', $user) }}" class="btn btn-sm btn-danger">
+                                                <a href="{{ route('users.edit', $user) }}" class="icon-button"
+                                                    title="Modifier" aria-label="Modifier">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
                                                 <form action="{{ route('users.destroy', $user) }}" method="POST"
                                                     class="delete-form">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger">
+                                                    <button type="submit" class="icon-button icon-button-danger"
+                                                        title="Supprimer" aria-label="Supprimer">
                                                         <i class="fas fa-trash"></i>
                                                     </button>
                                                 </form>

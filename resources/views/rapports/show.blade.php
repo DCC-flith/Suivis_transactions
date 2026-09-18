@@ -23,7 +23,7 @@
                 <div class="row mb-4">
                     <div class="col-md-3">
                         <strong>Type :</strong><br>
-                        <span class="badge" style="background-color: #E81717; color: white;">{{ ucfirst($rapport->type) }}</span>
+                        <span class="badge" style="background-color: var(--ceet-primary); color: white;">{{ ucfirst($rapport->type) }}</span>
                     </div>
                     <div class="col-md-3">
                         <strong>Période :</strong><br>
@@ -46,35 +46,39 @@
                 <!-- Statistiques principales -->
                 <div class="row mb-4">
                     <div class="col-md-3">
-                        <div class="card" style="background-color: #E81717; color: white;">
-                            <div class="card-body text-center">
-                                <h6 class="text-white-50">Total Transactions</h6>
-                                <h2>{{ number_format($rapport->nb_transactions) }}</h2>
+                        <div class="card kpi-card h-100" style="--kpi-color: var(--ceet-primary);">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-1">Total Transactions</h6>
+                                <h2 class="mb-0" style="color: var(--ceet-primary);">{{ number_format($rapport->nb_transactions) }}</h2>
                             </div>
+                            <i class="fas fa-exchange-alt kpi-watermark"></i>
                         </div>
                     </div>
                     <div class="col-md-3">
-                        <div class="card bg-success text-white">
-                            <div class="card-body text-center">
-                                <h6 class="text-white-50">Réussies</h6>
-                                <h2>{{ number_format($rapport->nb_reussies) }}</h2>
+                        <div class="card kpi-card h-100" style="--kpi-color: #198754;">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-1">Réussies</h6>
+                                <h2 class="mb-0 text-success">{{ number_format($rapport->nb_reussies) }}</h2>
                             </div>
+                            <i class="fas fa-check-circle kpi-watermark"></i>
                         </div>
                     </div>
                     <div class="col-md-3">
-                        <div class="card bg-danger text-white">
-                            <div class="card-body text-center">
-                                <h6 class="text-white-50">Échouées</h6>
-                                <h2>{{ number_format($rapport->nb_echouees) }}</h2>
+                        <div class="card kpi-card h-100" style="--kpi-color: #dc3545;">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-1">Échouées</h6>
+                                <h2 class="mb-0 text-danger">{{ number_format($rapport->nb_echouees) }}</h2>
                             </div>
+                            <i class="fas fa-times-circle kpi-watermark"></i>
                         </div>
                     </div>
                     <div class="col-md-3">
-                        <div class="card bg-info text-white">
-                            <div class="card-body text-center">
-                                <h6 class="text-white-50">Montant Total</h6>
-                                <h2>{{ number_format($rapport->montant_total, 0, ',', ' ') }} F</h2>
+                        <div class="card kpi-card h-100" style="--kpi-color: var(--ceet-accent);">
+                            <div class="card-body">
+                                <h6 class="text-muted mb-1">Montant Total</h6>
+                                <h2 class="mb-0" style="color: var(--ceet-primary-dark);">{{ number_format($rapport->montant_total, 0, ',', ' ') }} F</h2>
                             </div>
+                            <i class="fas fa-coins kpi-watermark"></i>
                         </div>
                     </div>
                 </div>
@@ -134,9 +138,9 @@
                                         <td>{{ $transaction->date_transaction->format('d/m H:i') }}</td>
                                         <td><small>{{ $transaction->partenaire->code }}</small></td>
                                         <td><code style="font-size: 0.8em;">{{ $transaction->numero_compteur }}</code></td>
-                                        <td><small>{{ $transaction->reference_transaction }}</small></td>
+                                        <td><small>{{ $transaction->reference }}</small></td>
                                         <td>{{ $transaction->client ?? '-' }}</td>
-                                        <td class="text-end">{{ number_format($transaction->montant, 0, ',', ' ') }}</td>
+                                        <td class="text-end">{{ number_format($transaction->montant_achat, 0, ',', ' ') }}</td>
                                         <td class="text-center">
                                             @if($transaction->statut === 'reussie')
                                                 <span class="badge bg-success">✓</span>
@@ -168,8 +172,8 @@ new Chart(ctx, {
             {
                 label: 'Total',
                 data: @json($statsParJour->pluck('total')),
-                backgroundColor: 'rgba(13, 110, 253, 0.2)',
-                borderColor: 'rgb(13, 110, 253)',
+                backgroundColor: 'rgba(232, 89, 12, 0.2)',
+                borderColor: 'rgb(232, 89, 12)',
                 borderWidth: 1
             },
             {

@@ -49,54 +49,48 @@
 
     <div class="row mb-3">
         <div class="col-md-3">
-            <div class="card p-3 text-center text-white bg-primary">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="text-start">
-                        <div class="small">Montant total</div>
-                        <div id="kpi-total" class="h4 mt-2">{{ number_format($totalMontant ?? 0, 2, ',', ' ') }} XOF</div>
-                    </div>
-                    <div class="ms-2"><i class="fas fa-coins fa-2x"></i></div>
+            <div class="card kpi-card h-100" style="--kpi-color: var(--ceet-primary);">
+                <div class="card-body">
+                    <div class="small text-muted">Montant total</div>
+                    <div id="kpi-total" class="h4 mt-2 mb-0" style="color: var(--ceet-primary);">
+                        {{ number_format($totalMontant ?? 0, 2, ',', ' ') }} XOF</div>
+                    <div class="mt-2 small text-muted">Sur la période sélectionnée</div>
                 </div>
-                <div class="mt-2 small-italic text-white-50">Sur la période sélectionnée</div>
+                <i class="fas fa-coins kpi-watermark"></i>
             </div>
         </div>
 
         <div class="col-md-3">
-            <div class="card p-3 text-center text-white bg-success">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="text-start">
-                        <div class="small">Nombre de transactions</div>
-                        <div id="kpi-count" class="h4 mt-2">{{ $count ?? 0 }}</div>
-                    </div>
-                    <div class="ms-2"><i class="fas fa-receipt fa-2x"></i></div>
+            <div class="card kpi-card h-100" style="--kpi-color: #198754;">
+                <div class="card-body">
+                    <div class="small text-muted">Nombre de transactions</div>
+                    <div id="kpi-count" class="h4 mt-2 mb-0 text-success">{{ $count ?? 0 }}</div>
+                    <div class="mt-2 small text-muted">Transactions réussies</div>
                 </div>
-                <div class="mt-2 small-italic text-white-50">Transactions réussies</div>
+                <i class="fas fa-receipt kpi-watermark"></i>
             </div>
         </div>
 
         <div class="col-md-3">
-            <div class="card p-3 text-center text-dark bg-warning">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="text-start">
-                        <div class="small">Montant moyen</div>
-                        <div id="kpi-avg" class="h4 mt-2">{{ number_format($avg ?? 0, 2, ',', ' ') }} XOF</div>
-                    </div>
-                    <div class="ms-2"><i class="fas fa-chart-simple fa-2x"></i></div>
+            <div class="card kpi-card h-100" style="--kpi-color: var(--ceet-accent);">
+                <div class="card-body">
+                    <div class="small text-muted">Montant moyen</div>
+                    <div id="kpi-avg" class="h4 mt-2 mb-0" style="color: var(--ceet-primary-dark);">
+                        {{ number_format($avg ?? 0, 2, ',', ' ') }} XOF</div>
+                    <div class="mt-2 small text-muted">Par transaction</div>
                 </div>
-                <div class="mt-2 small-italic text-dark-50">Par transaction</div>
+                <i class="fas fa-chart-simple kpi-watermark"></i>
             </div>
         </div>
 
         <div class="col-md-3">
-            <div class="card p-3 text-center text-white bg-danger">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="text-start">
-                        <div class="small">Transactions échouées</div>
-                        <div id="kpi-failed" class="h4 mt-2">{{ $failedCount ?? 0 }}</div>
-                    </div>
-                    <div class="ms-2"><i class="fas fa-exclamation-triangle fa-2x"></i></div>
+            <div class="card kpi-card h-100" style="--kpi-color: #dc3545;">
+                <div class="card-body">
+                    <div class="small text-muted">Transactions échouées</div>
+                    <div id="kpi-failed" class="h4 mt-2 mb-0 text-danger">{{ $failedCount ?? 0 }}</div>
+                    <div class="mt-2 small text-muted">Vérifier les erreurs</div>
                 </div>
-                <div class="mt-2 small-italic text-white-50">Vérifier les erreurs</div>
+                <i class="fas fa-exclamation-triangle kpi-watermark"></i>
             </div>
         </div>
     </div>
@@ -160,8 +154,8 @@
                                 datasets: [{
                                     label: 'Montant (XOF)',
                                     data: totals,
-                                    borderColor: '#0d6efd',
-                                    backgroundColor: 'rgba(13,110,253,0.1)',
+                                    borderColor: '#e8590c',
+                                    backgroundColor: 'rgba(232,89,12,0.1)',
                                     fill: true,
                                 }]
                             },

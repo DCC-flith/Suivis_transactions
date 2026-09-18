@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Partenaire;
+use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash; // ✅ AJOUT IMPORTANT
 
 class PartenaireSeeder extends Seeder
@@ -12,7 +12,7 @@ class PartenaireSeeder extends Seeder
     {
         $partenaires = [
             [
-                'code_Partenaire' => 'MOOV',
+                'code' => 'MOOV',
                 'nom' => 'MOOV Africa',
                 'type' => 'telecom',
                 'email' => 'contact@moov.tg',
@@ -20,7 +20,7 @@ class PartenaireSeeder extends Seeder
                 'mot_de_passe' => Hash::make('password'),
             ],
             [
-                'code_Partenaire' => 'YAS',
+                'code' => 'YAS',
                 'nom' => 'YAS (Togocom)',
                 'type' => 'telecom',
                 'email' => 'contact@togocom.tg',
@@ -28,7 +28,7 @@ class PartenaireSeeder extends Seeder
                 'mot_de_passe' => Hash::make('password'),
             ],
             [
-                'code_Partenaire' => 'SPT',
+                'code' => 'SPT',
                 'nom' => 'Société des Postes du Togo',
                 'type' => 'banque',
                 'email' => 'contact@spt.tg',
@@ -36,7 +36,7 @@ class PartenaireSeeder extends Seeder
                 'mot_de_passe' => Hash::make('password'),
             ],
             [
-                'code_Partenaire' => 'CORIS',
+                'code' => 'CORIS',
                 'nom' => 'Coris Bank International',
                 'type' => 'banque',
                 'email' => 'contact@corisbank.tg',

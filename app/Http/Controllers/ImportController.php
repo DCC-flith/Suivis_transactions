@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Jobs\ImportTransactionsJob;
 use App\Models\FichierImport;
 use App\Models\Partenaire;
-use App\Jobs\ImportTransactionsJob;
+use Illuminate\Http\Request;
 
 class ImportController extends Controller
 {
@@ -23,6 +23,7 @@ class ImportController extends Controller
     public function create()
     {
         $partenaires = Partenaire::orderBy('nom')->get();
+
         return view('imports.create', compact('partenaires'));
     }
 
@@ -34,7 +35,7 @@ class ImportController extends Controller
         ]);
 
         $file = $request->file('fichier');
-        $filename = time() . '_' . $file->getClientOriginalName();
+        $filename = time().'_'.$file->getClientOriginalName();
         $path = $file->storeAs('imports', $filename);
 
         $fichierImport = FichierImport::create([
@@ -45,7 +46,7 @@ class ImportController extends Controller
             'date_import' => now(),
             'statut' => 'en_cours',
             'nb_lignes_total' => 0,
-            'nom_partenaire' => Partenaire::find($request->partenaire_id)->nom
+            'nom_partenaire' => Partenaire::find($request->partenaire_id)->nom,
         ]);
 
         // Lancer le job d'import
@@ -66,8 +67,7 @@ class ImportController extends Controller
 
         return view('imports.show', [
             'fichier' => $import,
-            'transactions' => $transactions
+            'transactions' => $transactions,
         ]);
     }
 }
-

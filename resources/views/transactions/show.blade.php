@@ -149,7 +149,7 @@
                                                                     class="badge bg-light text-dark">{{ $hist->partenaire->code }}</span>
                                                             </small>
                                                             <div>
-                                                                <span class="fw-bold">{{ number_format($hist->montant) }}
+                                                                <span class="fw-bold">{{ number_format($hist->montant_achat) }}
                                                                     F</span>
                                                                 @if ($hist->statut === 'reussie')
                                                                     <i class="fas fa-check-circle text-success ms-1"></i>

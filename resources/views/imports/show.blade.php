@@ -87,9 +87,9 @@
                                         <h6>Progression</h6>
                                         @php
                                             $progress =
-                                                $fichier->nb_lignes > 0
-                                                    ? (($fichier->nb_importees + $fichier->nb_erreurs) /
-                                                            $fichier->nb_lignes) *
+                                                $fichier->nb_lignes_total > 0
+                                                    ? (($fichier->nb_lignes_importees + $fichier->nb_lignes_rejetees) /
+                                                            $fichier->nb_lignes_total) *
                                                         100
                                                     : 0;
                                         @endphp

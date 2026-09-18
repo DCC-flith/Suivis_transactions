@@ -7,7 +7,7 @@
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Liste des rapports</h5>
-            <a href="{{ route('rapports.create') }}" class="btn btn-danger btn-sm">
+            <a href="{{ route('rapports.create') }}" class="btn btn-primary btn-sm">
                 <i class="fas fa-plus me-1"></i>Nouveau rapport
             </a>
         </div>
@@ -43,7 +43,7 @@
                     </div>
 
                     <div class="col-md-4 d-flex align-items-end">
-                        <button type="submit" class="btn btn-danger w-100">
+                        <button type="submit" class="btn btn-primary w-100">
                             <i class="fas fa-search me-1"></i>Filtrer
                         </button>
                     </div>
@@ -75,7 +75,7 @@
                                 </td>
                                 <td>
                                     <span class="badge"
-                                        style="background-color: #E81717; color: white;">{{ ucfirst($rapport->type) }}</span>
+                                        style="background-color: var(--ceet-primary); color: white;">{{ ucfirst($rapport->type) }}</span>
                                 </td>
                                 <td>
                                     {{ $rapport->date_debut->format('d/m/Y') }}
@@ -112,13 +112,13 @@
                                     <span class="badge bg-{{ $badgeClass }}">{{ $rapport->taux_reussite }}%</span>
                                 </td>
                                 <td class="text-center">
-                                    <div class="btn-group btn-group-sm">
-                                        <a href="{{ route('rapports.show', $rapport) }}" class="btn btn-outline-primary"
-                                            title="Voir">
+                                    <div class="d-flex gap-2 justify-content-center">
+                                        <a href="{{ route('rapports.show', $rapport) }}" class="icon-button"
+                                            title="Voir" aria-label="Voir">
                                             <i class="fas fa-eye"></i>
                                         </a>
-                                        <a href="{{ route('rapports.download', $rapport) }}"
-                                            class="btn btn-outline-success" title="Télécharger CSV">
+                                        <a href="{{ route('rapports.download', $rapport) }}" class="icon-button"
+                                            title="Télécharger CSV" aria-label="Télécharger CSV">
                                             <i class="fas fa-download"></i>
                                         </a>
                                     </div>

@@ -16,17 +16,17 @@ class CheckRole
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
         // Vérifie si l'utilisateur est authentifié
-        if (!auth()->check()) {
+        if (! auth()->check()) {
             return redirect('/login');
         }
-        
+
         // Vérifie si l'utilisateur a l'un des rôles requis
         foreach ($roles as $role) {
             if (auth()->user()->hasRole($role)) {
                 return $next($request);
             }
         }
-        
+
         // Si l'utilisateur n'a pas le rôle requis, rediriger vers le dashboard
         return redirect()->route('dashboard')->with('error', 'Vous n\'avez pas la permission d\'accéder à cette page.');
     }

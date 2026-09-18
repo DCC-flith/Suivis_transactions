@@ -34,10 +34,8 @@
             <!-- Email -->
             <div style="margin-bottom: 20px; text-align: left;">
                 <label for="email" style="display: block; margin-bottom: 5px;">Email</label>
-                <input id="email" type="email"
-                    style="width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 16px; color: black;"
-                    class="@error('email') border-2 border-red-500 @enderror" name="email" value="{{ old('email') }}"
-                    required autofocus autocomplete="username">
+                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror"
+                    name="email" value="{{ old('email') }}" required autofocus autocomplete="username">
                 @error('email')
                     <div style="color: #ff6b6b; font-size: 14px; margin-top: 5px;">{{ $message }}</div>
                 @enderror
@@ -46,10 +44,8 @@
             <!-- Password -->
             <div style="margin-bottom: 20px; text-align: left;">
                 <label for="password" style="display: block; margin-bottom: 5px;">Mot de passe</label>
-                <input id="password" type="password"
-                    style="width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 16px; color: black;"
-                    class="@error('password') border-2 border-red-500 @enderror" name="password" required
-                    autocomplete="current-password">
+                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror"
+                    name="password" required autocomplete="current-password">
                 @error('password')
                     <div style="color: #ff6b6b; font-size: 14px; margin-top: 5px;">{{ $message }}</div>
                 @enderror

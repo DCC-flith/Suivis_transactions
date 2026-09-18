@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\Transaction;
 use App\Models\Partenaire;
+use App\Models\Transaction;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
@@ -51,18 +51,19 @@ class TransactionController extends Controller
             ->orderBy('date_transaction', 'desc')
             ->get();
 
-        $filename = 'transactions_' . now()->format('Y-m-d_His') . '.csv';
+        $filename = 'transactions_'.now()->format('Y-m-d_His').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ];
 
         $callback = function () use ($transactions) {
             $file = fopen('php://output', 'w');
+            $writeRow = fn (array $row) => fputcsv($file, $row, ',', '"', '\\');
 
             // En-têtes CSV (selon le fichier MOOV)
-            fputcsv($file, [
+            $writeRow([
                 'Référence',
                 'Numéro compteur',
                 'Date transaction',
@@ -78,7 +79,7 @@ class TransactionController extends Controller
             ]);
 
             foreach ($transactions as $transaction) {
-                fputcsv($file, [
+                $writeRow([
                     $transaction->reference,
                     $transaction->numero_compteur,
                     $transaction->date_transaction->format('d/m/Y H:i'),
@@ -111,15 +112,15 @@ class TransactionController extends Controller
                 $query->where('echec', false);
             } elseif ($request->statut === 'echouee') {
                 $query->where('echec', true);
-            } elseif ($request->statut === 'en_attente') {
-                $query->whereNull('echec');
             }
+            // Remarque : il n'existe pas d'état "en attente" - la colonne `echec` est un
+            // booléen non-nullable, toujours renseigné explicitement lors de l'import.
         } elseif ($request->filled('echec')) {
             $query->where('echec', $request->echec);
         }
 
         if ($request->filled('numero_compteur')) {
-            $query->where('numero_compteur', 'like', '%' . $request->numero_compteur . '%');
+            $query->where('numero_compteur', 'like', '%'.$request->numero_compteur.'%');
         }
 
         if ($request->filled('date_debut') || $request->filled('date_fin')) {
