@@ -16,7 +16,7 @@
         <div class="card-body">
             <!-- Filtres -->
             <form method="GET" action="{{ route('transactions.index') }}" class="mb-4">
-                <div class="row g-3">
+                <div class="row g-3 justify-content-center align-items-end">
                     <div class="col-md-3 col-sm-6">
                         <label class="form-label">Partenaire</label>
                         <select name="partenaire_id" class="form-select">
@@ -53,8 +53,8 @@
                         <input type="text" name="numero_compteur" class="form-control" placeholder="Numéro" value="{{ request('numero_compteur') }}">
                     </div>
 
-                    <div class="col-md-1 col-sm-6 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fas fa-search"></i>
                         </button>
                     </div>
@@ -63,7 +63,7 @@
 
             <!-- Résultats -->
             <div class="table-responsive">
-                <table class="table-hover table">
+                <table class="table">
                     <thead class="table-light">
                         <tr>
                             <th>Référence</th>

@@ -334,10 +334,58 @@
                 max-width: 90%;
             }
         }
+
+        /* ===== Spinners (chargement de page / boutons) ===== */
+        @keyframes ceet-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255, 255, 255, .45);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: ceet-spin .6s linear infinite;
+            vertical-align: -2px;
+        }
+
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            background: rgba(43, 24, 10, .4);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 1;
+            transition: opacity .15s ease;
+        }
+
+        #page-loader.page-loader-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #page-loader .spinner {
+            width: 2.2rem;
+            height: 2.2rem;
+            border-width: 3px;
+            border-color: rgba(255, 255, 255, .3);
+            border-top-color: var(--ceet-accent);
+        }
     </style>
 </head>
 
 <body>
+    <!-- Loader plein écran (affiché à chaque navigation) -->
+    <div id="page-loader"><div class="spinner"></div></div>
+
     <div class="login-container">
         {{ $slot }}
 
@@ -348,6 +396,32 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const pageLoader = document.getElementById('page-loader');
+            pageLoader.classList.add('page-loader-hidden');
+
+            document.querySelectorAll('a[href]:not([target="_blank"]):not([href^="#"])').forEach(function(link) {
+                link.addEventListener('click', function(e) {
+                    if (e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+                    pageLoader.classList.remove('page-loader-hidden');
+                });
+            });
+
+            document.querySelectorAll('form').forEach(function(form) {
+                form.addEventListener('submit', function() {
+                    pageLoader.classList.remove('page-loader-hidden');
+
+                    const btn = form.querySelector('button[type="submit"]');
+                    if (btn && !btn.disabled) {
+                        btn.dataset.texteOriginal = btn.innerHTML;
+                        btn.disabled = true;
+                        btn.innerHTML = '<span class="spinner me-2"></span>' + btn.dataset.texteOriginal;
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 
 </html>

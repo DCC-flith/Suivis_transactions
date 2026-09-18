@@ -4,6 +4,25 @@
 @section('page-title', 'Gestion des alertes')
 
 @section('content')
+<style>
+    .alerte-list-item {
+        display: block;
+        padding: 16px 4px;
+        border-bottom: 1px solid var(--ceet-border);
+        color: inherit;
+        text-decoration: none;
+        background: transparent;
+    }
+
+    .alerte-list-item:last-child {
+        border-bottom: none;
+    }
+
+    .alerte-list-item:hover {
+        color: inherit;
+        background: transparent;
+    }
+</style>
 <div class="row mb-4">
     <div class="col-12">
         <div class="d-flex flex-wrap gap-4 text-muted">
@@ -21,7 +40,7 @@
         <div class="card-body">
             <!-- Filtres -->
             <form method="GET" action="{{ route('alertes.index') }}" class="mb-4">
-                <div class="row g-3">
+                <div class="row g-3 justify-content-center align-items-end">
                     <div class="col-md-3">
                         <label class="form-label">Type</label>
                         <select name="type" class="form-select">
@@ -63,8 +82,8 @@
                     </select>
                 </div>
 
-                    <div class="col-md-1 d-flex align-items-end">
-                        <button type="submit" class="btn btn-primary w-100">
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fas fa-search"></i>
                         </button>
                     </div>
@@ -72,40 +91,34 @@
             </form>
 
         <!-- Liste des alertes -->
-            <div class="list-group">
+            <div>
                 @forelse($alertes as $alerte)
-                    <a href="{{ route('alertes.show', $alerte) }}"
-                        class="list-group-item list-group-item-action {{ $alerte->created_at->gt(now()->subDay()) ? 'list-group-item-warning' : '' }}">
+                    <a href="{{ route('alertes.show', $alerte) }}" class="alerte-list-item d-block">
                         <div class="d-flex w-100 justify-content-between align-items-start">
                             <div class="flex-grow-1">
                                 @php
-                                    [$typeIcon, $typeLabel, $typeBadge] = match ($alerte->type) {
-                                        'transaction_echouee' => ['exclamation-triangle', 'Transaction échouée', 'bg-danger'],
-                                        'anomalie' => ['exclamation-circle', 'Anomalie détectée', 'bg-danger'],
-                                        'fichier_import' => ['file-import', 'Import de fichier', 'bg-warning text-dark'],
-                                        default => ['info-circle', 'Autre', 'bg-secondary'],
+                                    [$typeIcon, $typeLabel, $typeColor] = match ($alerte->type) {
+                                        'transaction_echouee' => ['exclamation-triangle', 'Transaction échouée', '#dc3545'],
+                                        'anomalie' => ['exclamation-circle', 'Anomalie détectée', '#dc3545'],
+                                        'fichier_import' => ['file-import', 'Import de fichier', '#b8430a'],
+                                        default => ['info-circle', 'Autre', 'var(--ceet-text-label)'],
                                     };
                                 @endphp
-                                <div class="d-flex align-items-center mb-2">
-                                    @if($alerte->created_at->gt(now()->subDay()))
-                                        <span class="badge bg-warning text-dark me-2">
-                                            <i class="fas fa-circle" style="font-size: 6px;"></i> Nouveau
-                                        </span>
-                                    @endif
-
-                                    <span class="badge {{ $typeBadge }} me-2">
+                                <div class="d-flex align-items-center gap-2 mb-1">
+                                    <span class="badge-soft" style="color: {{ $typeColor }};">
                                         <i class="fas fa-{{ $typeIcon }} me-1"></i>{{ $typeLabel }}
                                     </span>
 
+                                    @if($alerte->created_at->gt(now()->subDay()))
+                                        <span class="badge-soft" style="color: var(--ceet-primary);">Nouveau</span>
+                                    @endif
+
                                     @if ($alerte->partenaire)
-                                        <span class="badge" style="background-color: var(--ceet-primary); color: white;">
-                                            {{ $alerte->partenaire->nom }}
-                                        </span>
+                                        <span class="badge-soft">{{ $alerte->partenaire->nom }}</span>
                                     @endif
                                 </div>
 
-                                <h5 class="mb-1">{{ $typeLabel }}</h5>
-                                <p class="mb-1 text-muted">{{ $alerte->message }}</p>
+                                <p class="mb-0 text-muted">{{ $alerte->message }}</p>
                             </div>
 
                             <div class="text-end ms-3">

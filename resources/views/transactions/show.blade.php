@@ -38,7 +38,7 @@
                                         <tr>
                                             <td><strong>Partenaire :</strong></td>
                                             <td>
-                                                <span class="badge bg-info">{{ $transaction->partenaire->nom }}</span>
+                                                <span class="badge-soft">{{ $transaction->partenaire->nom }}</span>
                                                 <small class="text-muted">({{ $transaction->partenaire->code }})</small>
                                             </td>
                                         </tr>

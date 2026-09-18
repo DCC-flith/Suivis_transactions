@@ -7,12 +7,11 @@
     <style>
         /* Stat Cards */
         .stat-card {
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transition: transform 0.2s ease;
         }
 
         .stat-card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 10px 24px rgba(43, 36, 32, 0.1);
         }
 
         .stat-card .card-body {
@@ -34,22 +33,20 @@
         }
 
         /* Charts */
-        #chartTransactions,
-        #chartTaux {
-            height: 300px !important;
+        #chartTransactions {
+            width: 100% !important;
+            height: 420px !important;
+            display: block;
         }
 
         #chartTaux {
-            max-width: 220px;
-            max-height: 220px;
+            height: 300px !important;
+            max-width: 260px;
+            max-height: 260px;
             margin: 0 auto;
         }
 
         /* Table */
-        .table-hover tbody tr:hover {
-            background-color: rgba(232, 89, 12, 0.05);
-        }
-
         .table {
             margin-bottom: 0;
         }
@@ -66,12 +63,17 @@
             vertical-align: middle;
         }
 
-        /* Alerts */
-        .alert {
-            border-radius: 10px;
+        /* Alertes récentes : pas de fond coloré, juste une bordure gauche indiquant le type */
+        .alerte-item {
+            background: transparent;
             border: none;
-            padding: 15px;
-            margin-bottom: 12px;
+            border-bottom: 1px solid var(--ceet-border);
+            padding: 12px 4px;
+            margin-bottom: 0;
+        }
+
+        .alerte-item:last-child {
+            border-bottom: none;
         }
 
         /* Card headers */
@@ -137,7 +139,7 @@
                 <div class="card-header">
                     <h5 class="mb-0"><i class="fas fa-chart-area me-2"></i>Évolution des 7 derniers jours</h5>
                 </div>
-                <div class="card-body">
+                <div class="card-body p-0">
                     <canvas id="chartTransactions"></canvas>
                 </div>
             </div>
@@ -168,7 +170,7 @@
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
-                        <table class="table table-hover">
+                        <table class="table stats-table">
                             <thead>
                                 <tr>
                                     <th>Partenaire</th>
@@ -188,8 +190,7 @@
                                             <small class="text-muted">{{ $stat->partenaire->type }}</small>
                                         </td>
                                         <td class="text-center">
-                                            <span class="badge"
-                                                style="background-color: var(--ceet-primary); color: white;">{{ number_format($stat->total) }}</span>
+                                            <span class="badge-soft">{{ number_format($stat->total) }}</span>
                                         </td>
                                         <td class="text-center">
                                             <span class="badge bg-success">{{ number_format($stat->reussies) }}</span>
@@ -247,12 +248,12 @@
                                     default => ['info', 'Alerte'],
                                 };
                             @endphp
-                            <div class="alert alert-{{ $alerteVariant }}">
+                            <div class="alerte-item alerte-{{ $alerteVariant }}">
                                 <div class="d-flex justify-content-between align-items-start">
                                     <strong>{{ $alerteLabel }}</strong>
-                                    <small>{{ $alerte->date_alerte->diffForHumans() }}</small>
+                                    <small class="text-muted">{{ $alerte->date_alerte->diffForHumans() }}</small>
                                 </div>
-                                <small>{{ $alerte->message }}</small>
+                                <small class="text-muted">{{ $alerte->message }}</small>
                                 @if ($alerte->partenaire)
                                     <br><small class="text-muted">{{ $alerte->partenaire->nom }}</small>
                                 @endif
@@ -274,6 +275,15 @@
     <script>
         // Graphique des transactions
         const ctx1 = document.getElementById('chartTransactions').getContext('2d');
+
+        // Dégradé vertical (couleur pleine en haut, transparent en bas) pour chaque courbe
+        function fondDegrade(ctx, r, g, b) {
+            const degrade = ctx.createLinearGradient(0, 0, 0, 420);
+            degrade.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0.35)`);
+            degrade.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+            return degrade;
+        }
+
         new Chart(ctx1, {
             type: 'line',
             data: {
@@ -282,28 +292,34 @@
                         label: 'Total',
                         data: @json(array_column($derniersSeptJours, 'total')),
                         borderColor: 'rgb(232, 89, 12)',
-                        backgroundColor: 'rgba(232, 89, 12, 0.1)',
+                        backgroundColor: fondDegrade(ctx1, 232, 89, 12),
+                        fill: true,
                         tension: 0.4
                     },
                     {
                         label: 'Réussies',
                         data: @json(array_column($derniersSeptJours, 'reussies')),
                         borderColor: 'rgb(25, 135, 84)',
-                        backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                        backgroundColor: fondDegrade(ctx1, 25, 135, 84),
+                        fill: true,
                         tension: 0.4
                     },
                     {
                         label: 'Échouées',
                         data: @json(array_column($derniersSeptJours, 'echouees')),
                         borderColor: 'rgb(220, 53, 69)',
-                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        backgroundColor: fondDegrade(ctx1, 220, 53, 69),
+                        fill: true,
                         tension: 0.4
                     }
                 ]
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: true,
+                maintainAspectRatio: false,
+                layout: {
+                    padding: 12
+                },
                 plugins: {
                     legend: {
                         position: 'bottom'
