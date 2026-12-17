@@ -90,7 +90,7 @@
 
                             <div class="row">
                                 <div class="col-md-12 text-center">
-                                    <button type="submit" class="btn btn-danger px-5 py-2">Créer l'utilisateur</button>
+                                    <button type="submit" class="btn btn-primary px-5 py-2">Créer l'utilisateur</button>
                                 </div>
                             </div>
                         </form>

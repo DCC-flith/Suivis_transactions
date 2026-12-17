@@ -10,14 +10,18 @@ Le système de suivi des transactions de crédits prépayés pour la CEET est ma
 
 **Laravel Breeze** a été installé avec succès.
 
-### Comptes de test créés
+### Comptes de test créés (`php artisan db:seed`)
 
 1. **Administrateur**
    - Email : `admin@ceet.tg`
    - Mot de passe : `password`
 
-2. **Utilisateur de test**
-   - Email : `test@ceet.tg`
+2. **Gestionnaire**
+   - Email : `gestionnaire@ceet.tg`
+   - Mot de passe : `password`
+
+3. **Partenaire**
+   - Email : `partenaire@ceet.tg`
    - Mot de passe : `password`
 
 ### Connexion
@@ -138,26 +142,30 @@ php artisan schedule:work
 
 ---
 
-## 📝 Format CSV attendu (MOOV)
+## 📝 Format CSV attendu
+
+Séparateur point-virgule (`;`), première ligne ignorée (en-tête) :
 
 ```csv
-Numero Compteur;Montant;Date Transaction;Reference;Statut;Message;Client;Telephone;Email;kWh;Jeton
-12345678;5000;2026-01-09 10:30:00;REF123456;SUCCESS;Transaction réussie;Jean Dupont;90123456;jean@example.com;25.5;1234-5678-9012-3456
+reference;numero compteur;date transaction;unite;operateur;numero recu;kwh;montant achat;jeton;echec;client
+41021385685;10 3017 073001;01/07/2025 00:00;100902;MOOV;20751243;42;5000;11812114202401592310;non;BOKO KODJO AMEGANVI
 ```
 
-### Colonnes
+### Colonnes (dans l'ordre, sans en-tête nommé)
 
-- **Numero Compteur** (obligatoire)
-- **Montant** (obligatoire)
-- **Date Transaction** (obligatoire, format: Y-m-d H:i:s)
-- **Reference** (obligatoire, unique)
-- **Statut** (SUCCESS ou FAILED)
-- **Message** (message d'erreur si échec)
-- **Client** (nom du client)
-- **Telephone** (optionnel)
-- **Email** (optionnel)
-- **kWh** (optionnel)
-- **Jeton** (optionnel, code de recharge)
+1. **Référence** (obligatoire, unique)
+2. **Numéro compteur** (obligatoire)
+3. **Date transaction** (obligatoire, format `d/m/Y H:i`)
+4. **Unité** (code opérateur)
+5. **Opérateur**
+6. **Numéro reçu**
+7. **KWH**
+8. **Montant achat** (obligatoire, > 0)
+9. **Jeton**
+10. **Échec** (`oui` ou `non`)
+11. **Client**
+
+Des exemples réels sont disponibles dans `tests/Fixtures/csv/`.
 
 ---
 
@@ -222,6 +230,8 @@ http://localhost:8000/login
 | `/rapports` | Liste des rapports |
 | `/rapports/create` | Créer un rapport |
 | `/rapports/{id}` | Détail d'un rapport |
+| `/statistiques` | Statistiques et comparaison de périodes |
+| `/users` | Gestion des utilisateurs (admin uniquement) |
 | `/profile` | Profil utilisateur |
 
 ---
@@ -233,17 +243,16 @@ http://localhost:8000/login
 php artisan tinker
 >>> User::create(['name' => 'Nom', 'email' => 'email@example.com', 'password' => Hash::make('password'), 'email_verified_at' => now()]);
 
-# Vider les alertes lues
+# Nettoyer les anciennes alertes (> 30 jours) - fait aussi automatiquement chaque semaine
 php artisan tinker
->>> Alerte::where('lu', true)->delete();
+>>> Alerte::where('created_at', '<', now()->subDays(30))->delete();
 
 # Tester l'import d'un fichier
 php artisan tinker
 >>> ImportTransactionsJob::dispatch(FichierImport::first());
 
-# Générer un rapport mensuel
-php artisan tinker
->>> $rapport = Rapport::create([...]);
+# Générer un rapport (voir RapportController::store pour le détail du calcul)
+# -> à faire via l'interface /rapports/create, ou en HTTP POST vers /rapports
 
 # Vider la queue
 php artisan queue:flush
@@ -258,10 +267,12 @@ php artisan queue:failed
 
 ### Couleurs CEET
 
-- **Primaire** : `#005eb8` (Bleu CEET)
-- **Secondaire** : `#ffc107` (Jaune/Orange)
+- **Primaire** : `#e8590c` (Orange CEET)
+- **Accent** : `#ffc233` (Jaune)
 
-Ces couleurs sont définies dans le layout : `resources/views/layouts/app.blade.php`
+Ces couleurs sont définies en variables CSS (`--ceet-primary`, `--ceet-accent`, ...) dans le layout :
+`resources/views/layouts/app.blade.php` (`--bs-primary` de Bootstrap y est aussi surchargé, donc
+`.btn-primary`/`.text-primary`/`.bg-primary` héritent automatiquement de l'orange CEET).
 
 ---
 

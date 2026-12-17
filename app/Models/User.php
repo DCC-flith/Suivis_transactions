@@ -49,9 +49,6 @@ class User extends Authenticatable
 
     /**
      * Vérifie si l'utilisateur a le rôle spécifié
-     *
-     * @param string $role
-     * @return bool
      */
     public function hasRole(string $role): bool
     {
@@ -60,8 +57,6 @@ class User extends Authenticatable
 
     /**
      * Vérifie si l'utilisateur est un administrateur
-     *
-     * @return bool
      */
     public function isAdmin(): bool
     {
@@ -70,8 +65,6 @@ class User extends Authenticatable
 
     /**
      * Vérifie si l'utilisateur est un partenaire
-     *
-     * @return bool
      */
     public function isPartenaire(): bool
     {
@@ -80,8 +73,6 @@ class User extends Authenticatable
 
     /**
      * Vérifie si l'utilisateur est un gestionnaire
-     *
-     * @return bool
      */
     public function isGestionnaire(): bool
     {

@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Partenaire;
 use App\Models\Transaction;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 
 class StatistiqueController extends Controller
 {
@@ -105,6 +103,16 @@ class StatistiqueController extends Controller
             return (float) $v;
         })->toArray();
 
+        // KPIs de la période filtrée (montant total, nombre, moyenne, échecs)
+        $totalMontant = array_sum($totals);
+        $count = (int) $evolution->sum('count');
+        $avg = $count ? ($totalMontant / $count) : 0;
+
+        $failedCount = Transaction::echouees()
+            ->whereBetween('date_transaction', [$startDate, $endDate])
+            ->when($partenaire_id, fn ($q) => $q->where('partenaire_id', $partenaire_id))
+            ->count();
+
         // Gestion de la comparaison : si compare_start & compare_end sont fournis
         $comparison = null;
         if ($request->has('compare_start') && $request->has('compare_end')) {
@@ -138,6 +146,9 @@ class StatistiqueController extends Controller
             'labels' => $labels,
             'totals' => $totals,
             'comparison' => $comparison,
+            'count' => $count,
+            'avg' => $avg,
+            'failedCount' => $failedCount,
         ]);
     }
 }

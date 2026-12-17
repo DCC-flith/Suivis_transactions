@@ -16,7 +16,7 @@
         <div class="card-body">
             <!-- Filtres -->
             <form method="GET" action="{{ route('transactions.index') }}" class="mb-4">
-                <div class="row g-3">
+                <div class="row g-3 justify-content-center align-items-end">
                     <div class="col-md-3 col-sm-6">
                         <label class="form-label">Partenaire</label>
                         <select name="partenaire_id" class="form-select">
@@ -35,7 +35,6 @@
                             <option value="">Tous</option>
                             <option value="reussie" {{ request('statut') == 'reussie' ? 'selected' : '' }}>Réussie</option>
                             <option value="echouee" {{ request('statut') == 'echouee' ? 'selected' : '' }}>Échouée</option>
-                            <option value="en_attente" {{ request('statut') == 'en_attente' ? 'selected' : '' }}>En attente</option>
                         </select>
                     </div>
 
@@ -54,8 +53,8 @@
                         <input type="text" name="numero_compteur" class="form-control" placeholder="Numéro" value="{{ request('numero_compteur') }}">
                     </div>
 
-                    <div class="col-md-1 col-sm-6 d-flex align-items-end">
-                        <button type="submit" class="btn btn-danger w-100">
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary">
                             <i class="fas fa-search"></i>
                         </button>
                     </div>
@@ -64,7 +63,7 @@
 
             <!-- Résultats -->
             <div class="table-responsive">
-                <table class="table-hover table">
+                <table class="table">
                     <thead class="table-light">
                         <tr>
                             <th>Référence</th>
@@ -81,7 +80,7 @@
                         @forelse($transactions as $transaction)
                             <tr>
                                 <td>
-                                    <code>{{ $transaction->reference_transaction }}</code>
+                                    <code>{{ $transaction->reference }}</code>
                                     @if ($transaction->numero_recu)
                                         <br><small class="text-muted">{{ $transaction->numero_recu }}</small>
                                     @endif
@@ -107,22 +106,19 @@
                                     @endif
                                 </td>
                                 <td class="text-center">
-                                    @if ($transaction->echec === false)
-                                        <span class="badge bg-success">
-                                            <i class="fas fa-check me-1"></i>Réussie
-                                        </span>
-                                    @elseif($transaction->echec === true)
+                                    @if ($transaction->echec)
                                         <span class="badge bg-danger">
                                             <i class="fas fa-times me-1"></i>Échouée
                                         </span>
                                     @else
-                                        <span class="badge bg-warning">
-                                            <i class="fas fa-clock me-1"></i>En attente
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Réussie
                                         </span>
                                     @endif
                                 </td>
                                 <td class="text-center">
-                                    <a href="{{ route('transactions.show', $transaction) }}" class="btn btn-sm btn-outline-primary">
+                                    <a href="{{ route('transactions.show', $transaction) }}" class="icon-button"
+                                        title="Voir le détail" aria-label="Voir le détail">
                                         <i class="fas fa-eye"></i>
                                     </a>
                                 </td>

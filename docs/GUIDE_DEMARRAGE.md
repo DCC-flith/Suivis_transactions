@@ -39,21 +39,20 @@ php artisan key:generate
 php artisan migrate
 ```
 
-### 6. Peupler les données de base
+### 6. Peupler les données de base (partenaires + comptes de test)
 
 ```bash
-php artisan db:seed --class=PartenaireSeeder
+php artisan db:seed
 ```
 
-### 7. Créer les dossiers de stockage
+### 7. Créer le lien de stockage public
 
 ```bash
 php artisan storage:link
-mkdir -p storage/app/imports/auto/MOOV
-mkdir -p storage/app/imports/auto/YAS
-mkdir -p storage/app/imports/auto/SPT
-mkdir -p storage/app/imports/auto/CORIS
 ```
+
+Les dossiers `storage/app/imports/auto/{MOOV,YAS,SPT,CORIS}` sont déjà présents dans le dépôt
+(suivis via des `.gitignore` imbriqués) : rien à créer manuellement.
 
 ### 8. Lancer le serveur
 
@@ -87,22 +86,33 @@ $partenaire = App\Models\Partenaire::where('code', 'MOOV')->first();
 $client = App\Models\Client::create([
     'numero_compteur' => '10 3017 073001',
     'nom' => 'Test Client',
-    'telephone' => '+228 90 00 00 00'
+]);
+
+$fichierImport = App\Models\FichierImport::create([
+    'partenaire_id' => $partenaire->id,
+    'nom_fichier' => 'test.csv',
+    'chemin_fichier' => 'imports/test.csv',
+    'date_import' => now(),
+    'statut' => 'termine',
+    'nb_lignes_total' => 20,
+    'nom_partenaire' => $partenaire->nom,
 ]);
 
 for ($i = 0; $i < 20; $i++) {
     App\Models\Transaction::create([
         'partenaire_id' => $partenaire->id,
-        'client_id' => $client->id,
+        'fichier_import_id' => $fichierImport->id,
         'numero_compteur' => $client->numero_compteur,
-        'reference_transaction' => 'TEST' . time() . $i,
+        'reference' => 'TEST' . time() . $i,
         'numero_recu' => '2075' . rand(1000, 9999),
         'date_transaction' => now()->subDays(rand(0, 7)),
-        'montant' => rand(500, 10000),
+        'unite' => '100902',
+        'operateur' => 'MOOV',
+        'montant_achat' => rand(500, 10000),
         'kwh' => rand(5, 100),
-        'jeton' => str_pad(rand(0, 99999999999999999999), 20, '0'),
-        'statut' => rand(0, 10) > 2 ? 'reussie' : 'echouee',
-        'operateur_unite' => '100902 MOOV'
+        'jeton' => str_pad((string) rand(0, 999999999), 20, '0', STR_PAD_LEFT),
+        'echec' => rand(0, 10) <= 2,
+        'client' => $client->nom,
     ]);
 }
 

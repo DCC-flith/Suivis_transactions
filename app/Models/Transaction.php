@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Transaction extends Model
 {
@@ -54,18 +54,18 @@ class Transaction extends Model
         $integerPart = $matches[1];
         $fractionalPart = $matches[2] ?? '';
         $exponent = (int) $matches[3];
-        $digits = $integerPart . $fractionalPart;
+        $digits = $integerPart.$fractionalPart;
         $position = strlen($integerPart) + $exponent;
 
         if ($position <= 0) {
-            return '0.' . str_repeat('0', abs($position)) . $digits;
+            return '0.'.str_repeat('0', abs($position)).$digits;
         }
 
         if ($position >= strlen($digits)) {
-            return $digits . str_repeat('0', $position - strlen($digits));
+            return $digits.str_repeat('0', $position - strlen($digits));
         }
 
-        return substr($digits, 0, $position) . '.' . substr($digits, $position);
+        return substr($digits, 0, $position).'.'.substr($digits, $position);
     }
 
     /**

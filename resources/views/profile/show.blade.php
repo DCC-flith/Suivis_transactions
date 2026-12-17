@@ -35,7 +35,7 @@
             width: 60px;
             height: 60px;
             border-radius: 50%;
-            background: linear-gradient(135deg, #E81717, #C71515);
+            background: var(--ceet-gradient);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -131,7 +131,7 @@
         }
 
         .btn-primary-custom {
-            background-color: #E81717;
+            background-color: var(--ceet-primary);
             color: white;
             border: none;
             padding: 10px 20px;
@@ -146,10 +146,10 @@
         }
 
         .btn-primary-custom:hover {
-            background-color: #C71515;
+            background-color: var(--ceet-primary-dark);
             color: white;
             transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(232, 23, 23, 0.3);
+            box-shadow: 0 4px 12px rgba(232, 89, 12, 0.3);
         }
 
         .profile-section-header {
@@ -287,7 +287,7 @@
 
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                            <button type="submit" class="btn btn-danger">
+                            <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-save me-1"></i>Enregistrer
                             </button>
                         </div>
@@ -346,7 +346,7 @@
 
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
-                            <button type="submit" class="btn btn-danger">
+                            <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-save me-1"></i>Enregistrer
                             </button>
                         </div>

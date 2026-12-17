@@ -12,29 +12,104 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Police Inter -->
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700" rel="stylesheet">
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <style>
         :root {
-            --ceet-primary: #005eb8;
-            --ceet-secondary: #ffc107;
+            /* Charte CEET (orange) */
+            --ceet-primary: #e8590c;
+            --ceet-primary-dark: #b8430a;
+            --ceet-primary-light: #fff1e6;
+            --ceet-accent: #ffc233;
+            --ceet-gradient: linear-gradient(120deg, #e8590c, #f0873a 55%, #ffc233);
+
+            --ceet-bg: #f7f5f2;
+            --ceet-card-bg: #ffffff;
+            --ceet-border: #efe2d3;
+            --ceet-text: #2b2420;
+            --ceet-text-label: #6b5d4f;
+            --ceet-text-muted: #9a8b7a;
+
+            --ceet-danger: #c0392b;
+            --ceet-danger-bg: #fdecec;
+            --ceet-danger-border: #f0d7d7;
+            --ceet-success: #1e7e34;
+            /* Neutre (ni orange ni rouge/vert sémantique) - remplace le bleu hors charte */
+            --ceet-info: #8a7a63;
+
+            /* Rétro-compatibilité (ancienne variable, encore lue dans certaines vues) */
+            --ceet-secondary: var(--ceet-accent);
+
             --sidebar-width: 250px;
+
+            /* Surcharge des tokens Bootstrap 5 : .btn-primary/.bg-primary/.text-primary/
+               .border-primary/.btn-outline-primary héritent automatiquement de l'orange CEET. */
+            --bs-primary: #e8590c;
+            --bs-primary-rgb: 232, 89, 12;
+            --bs-primary-text-emphasis: #b8430a;
+            --bs-primary-bg-subtle: #fff1e6;
+            --bs-primary-border-subtle: #f5c9a3;
+            --bs-link-color: #e8590c;
+            --bs-link-color-rgb: 232, 89, 12;
+            --bs-link-hover-color: #b8430a;
+            --bs-link-hover-color-rgb: 184, 67, 10;
+        }
+
+        .btn-primary {
+            --bs-btn-bg: #e8590c;
+            --bs-btn-border-color: #e8590c;
+            --bs-btn-hover-bg: #cf4f0a;
+            --bs-btn-hover-border-color: #b8430a;
+            --bs-btn-active-bg: #b8430a;
+            --bs-btn-active-border-color: #b8430a;
+            --bs-btn-disabled-bg: #e8590c;
+            --bs-btn-disabled-border-color: #e8590c;
+            --bs-btn-focus-shadow-rgb: 232, 89, 12;
+        }
+
+        .btn-outline-primary {
+            --bs-btn-color: #e8590c;
+            --bs-btn-border-color: #e8590c;
+            --bs-btn-hover-bg: #e8590c;
+            --bs-btn-hover-border-color: #e8590c;
+            --bs-btn-active-bg: #e8590c;
+            --bs-btn-active-border-color: #e8590c;
+            --bs-btn-disabled-color: #e8590c;
+            --bs-btn-disabled-border-color: #e8590c;
+            --bs-btn-focus-shadow-rgb: 232, 89, 12;
+        }
+
+        /* Retinter les callouts "info" de Bootstrap (bleu) en orange charte */
+        /* Callout "info" sobre : pas de fond ni de couleur, juste du texte discret */
+        .alert-info {
+            --bs-alert-color: var(--ceet-text-label);
+            --bs-alert-bg: transparent;
+            --bs-alert-border-color: transparent;
+            padding-left: 0;
+        }
+
+        .alert-info i {
+            color: var(--ceet-text-muted);
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f8f9fa;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--ceet-bg);
+            color: var(--ceet-text);
         }
 
+        /* ===== Sidebar ===== */
         .sidebar {
             position: fixed;
             top: 0;
             left: 0;
             height: 100vh;
             width: var(--sidebar-width);
-            background: #dc3545;
-            padding-top: 20px;
+            background: #b02a37;
             overflow-y: auto;
             overflow-x: hidden;
             z-index: 1000;
@@ -42,10 +117,28 @@
         }
 
         .sidebar .logo {
-            text-align: center;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
             color: white;
-            padding: 20px;
-            margin-bottom: 30px;
+            height: 79px;
+            box-sizing: border-box;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar .logo img {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .sidebar .logo div {
+            font-weight: bold;
+            font-size: 0.95rem;
+            line-height: 1.25;
         }
 
         .sidebar .logo h4 {
@@ -68,13 +161,13 @@
 
         .sidebar .nav-link:hover {
             background-color: white;
-            color: #dc3545;
+            color: #b02a37;
             transform: translateX(5px);
         }
 
         .sidebar .nav-link.active {
             background-color: white;
-            color: #dc3545;
+            color: #b02a37;
             font-weight: 600;
         }
 
@@ -89,14 +182,17 @@
         }
 
         .top-bar {
-            background: white;
+            background: var(--ceet-card-bg);
+            border-bottom: 1px solid var(--ceet-border);
             padding: 15px 30px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
             margin-bottom: 30px;
+            position: sticky;
+            top: 0;
+            z-index: 2;
         }
 
         .page-title {
-            color: black;
+            color: var(--ceet-text);
             font-weight: 700;
             margin: 0;
         }
@@ -105,18 +201,37 @@
             padding: 0 30px 30px;
         }
 
+        /* ===== Cards ===== */
         .card {
-            border: none;
-            border-radius: 10px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--ceet-border);
+            border-radius: 14px;
             margin-bottom: 20px;
         }
 
         .card-header {
-            background-color: #f8f9fa;
-            border-bottom: 2px solid var(--ceet-primary);
+            background-color: var(--ceet-card-bg);
+            border-bottom: none;
+            border-radius: 14px 14px 0 0 !important;
             font-weight: 600;
             padding: 15px 20px;
+        }
+
+        /* Cards KPI avec icône filigrane */
+        .kpi-card {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-watermark {
+            position: absolute;
+            right: -10px;
+            bottom: -14px;
+            font-size: 5rem;
+            opacity: .13;
+            /* Couleur par défaut orange, surchargeable par card via style="--kpi-color: ..." */
+            color: var(--kpi-color, var(--ceet-primary));
+            line-height: 1;
+            pointer-events: none;
         }
 
         .badge-ceet {
@@ -124,11 +239,180 @@
             color: white;
         }
 
+        /* Badge sobre : pour une simple information (partenaire, total, type...),
+           sans fond ni couleur saturée - juste du texte discret. */
+        .badge-soft {
+            background: transparent;
+            color: var(--ceet-text-label);
+            font-weight: 600;
+            padding: 0;
+            border-radius: 0;
+        }
+
+        /* ===== Champs de formulaire (selects, inputs) ===== */
+        .form-label {
+            font-weight: 600;
+            font-size: .85rem;
+            color: var(--ceet-text-label);
+            margin-bottom: 6px;
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid var(--ceet-border);
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: .92rem;
+            color: var(--ceet-text);
+            background-color: var(--ceet-card-bg);
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .form-select {
+            /* Chevron recoloré dans le ton du texte (au lieu du gris par défaut) */
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%236b5d4f' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--ceet-primary);
+            box-shadow: 0 0 0 3px var(--ceet-primary-light);
+        }
+
+        .form-control::placeholder {
+            color: var(--ceet-text-muted);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--ceet-primary);
+            border-color: var(--ceet-primary);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--ceet-primary);
+            box-shadow: 0 0 0 3px var(--ceet-primary-light);
+        }
+
+        /* ===== Boutons icône seule (actions de tableau) ===== */
+        .icon-button {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            background: transparent;
+            color: var(--ceet-text-label);
+            text-decoration: none;
+            transition: color .15s;
+        }
+
+        .icon-button:hover {
+            color: var(--ceet-primary-dark);
+        }
+
+        /* Modificateur pour une action destructrice (suppression) */
+        .icon-button-danger:hover {
+            color: var(--ceet-danger);
+        }
+
+        /* ===== Scrollbar ===== */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--ceet-border) transparent;
+        }
+
+        *::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background-color: var(--ceet-border);
+            border-radius: 8px;
+        }
+
+        *::-webkit-scrollbar-thumb:hover {
+            background-color: var(--ceet-text-muted);
+        }
+
+        /* ===== Tableaux ===== */
+        .table {
+            --bs-table-bg: transparent;
+            margin-bottom: 0;
+        }
+
+        .table > thead > tr > th {
+            font-size: .78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            color: var(--ceet-text-label);
+            border-bottom: 1px solid var(--ceet-border);
+            padding: 12px 15px;
+            background: transparent;
+        }
+
+        .table > tbody > tr > td {
+            padding: 13px 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--ceet-border);
+        }
+
+        .table > tbody > tr:last-child > td {
+            border-bottom: none;
+        }
+
+        /* Pas de survol sur les lignes de tableau */
+        .table-hover > tbody > tr:hover > * {
+            --bs-table-accent-bg: transparent;
+            background-color: transparent;
+            color: inherit;
+        }
+
+        .stats-table th:not(:first-child),
+        .stats-table td:not(:first-child) {
+            text-align: center;
+        }
+
+        .detail-table th:nth-child(n+4),
+        .detail-table td:nth-child(n+4) {
+            text-align: center;
+        }
+
+        /* Boutons de défilement horizontal pour tableaux larges */
+        .table-scroll-nav {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .table-scroll-nav button {
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            border: 1px solid var(--ceet-border);
+            background: var(--ceet-card-bg);
+            color: var(--ceet-text-label);
+        }
+
+        .table-scroll-nav button:hover {
+            background: var(--ceet-primary-light);
+            color: var(--ceet-primary-dark);
+            border-color: var(--ceet-primary);
+        }
+
         .alert-count {
             position: absolute;
             top: -5px;
             right: -5px;
-            background: #dc3545;
+            background: var(--ceet-primary);
             color: white;
             border-radius: 50%;
             width: 20px;
@@ -140,26 +424,26 @@
         }
 
         .pagination .page-link {
-            color: #dc3545;
-            border-color: #dc3545;
+            color: var(--ceet-primary);
+            border-color: var(--ceet-border);
         }
 
         .pagination .page-link:hover,
         .pagination .page-link:focus {
             color: white;
-            background-color: #dc3545;
-            border-color: #dc3545;
+            background-color: var(--ceet-primary);
+            border-color: var(--ceet-primary);
         }
 
         .pagination .page-item.active .page-link {
             color: white;
-            background-color: #dc3545;
-            border-color: #dc3545;
+            background-color: var(--ceet-primary);
+            border-color: var(--ceet-primary);
         }
 
         .pagination .page-item.disabled .page-link {
-            color: #f3a6a6;
-            border-color: #f3a6a6;
+            color: var(--ceet-text-muted);
+            border-color: var(--ceet-border);
         }
 
         .pagination-no-summary nav .d-none.flex-sm-fill.d-sm-flex>div:first-child {
@@ -176,7 +460,7 @@
             width: 35px;
             height: 35px;
             border-radius: 50%;
-            background: #dc3545;
+            background: var(--ceet-gradient);
             color: white;
             display: flex;
             align-items: center;
@@ -189,7 +473,7 @@
             position: fixed;
             top: 15px;
             left: 15px;
-            background: #dc3545;
+            background: var(--ceet-primary);
             color: white;
             border: none;
             border-radius: 8px;
@@ -210,8 +494,121 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(43, 36, 32, 0.5);
             z-index: 999;
+        }
+
+        /* ===== Notifications "toast" (remplace les bandeaux .alert) ===== */
+        .toast-flash-wrap {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1080;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+        }
+
+        .toast-flash {
+            background: var(--ceet-card-bg);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(43, 36, 32, 0.18);
+            padding: 14px 16px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            border: 1px solid var(--ceet-border);
+        }
+
+        .toast-flash i.toast-icon {
+            font-size: 1.1rem;
+            margin-top: 2px;
+        }
+
+        .toast-flash.toast-success i.toast-icon {
+            color: var(--ceet-success);
+        }
+
+        .toast-flash.toast-error i.toast-icon {
+            color: var(--ceet-danger);
+        }
+
+        .toast-flash .btn-close {
+            margin-left: auto;
+        }
+
+        /* ===== Spinners (chargement de page / boutons) ===== */
+        @keyframes ceet-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255, 255, 255, .45);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: ceet-spin .6s linear infinite;
+            vertical-align: -2px;
+        }
+
+        .spinner-sm {
+            width: .8rem;
+            height: .8rem;
+        }
+
+        /* Variante sombre : pour un spinner sur fond clair (bouton outline, icon-button...) */
+        .spinner-dark {
+            border-color: var(--ceet-border);
+            border-top-color: var(--ceet-primary);
+        }
+
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            background: rgba(247, 245, 242, .6);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 1;
+            transition: opacity .15s ease;
+        }
+
+        #page-loader.page-loader-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #page-loader .spinner {
+            width: 2.2rem;
+            height: 2.2rem;
+            border-width: 3px;
+            border-color: var(--ceet-border);
+            border-top-color: var(--ceet-primary);
+        }
+
+        /* ===== Modales "douces" ===== */
+        .modal-content {
+            border: none;
+            border-radius: 18px;
+            box-shadow: 0 20px 60px rgba(43, 36, 32, 0.2);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--ceet-border);
+        }
+
+        .modal-backdrop.show {
+            backdrop-filter: blur(2px);
+            background-color: rgba(43, 36, 32, 0.4);
         }
 
         /* Responsive pour tablettes */
@@ -312,6 +709,9 @@
 </head>
 
 <body>
+    <!-- Loader plein écran (affiché à chaque navigation) -->
+    <div id="page-loader"><div class="spinner"></div></div>
+
     <!-- Bouton de toggle pour mobile -->
     <button id="toggle-sidebar" class="toggle-sidebar">
         <i class="fas fa-bars"></i>
@@ -323,9 +723,8 @@
     <!-- Sidebar -->
     <div id="sidebar" class="sidebar">
         <div class="logo">
-            <img src="{{ asset('images/ceet-logo (1).png') }}" alt="CEET Logo"
-                style="width: 60px; height: auto; margin-bottom: 10px;">
-            <div style="font-weight: bold; font-size: 1rem;">SUIVI DES TRANSACTIONS</div>
+            <img src="{{ asset('images/ceet-logo.png') }}" alt="CEET Logo">
+            <div>SUIVI DES TRANSACTIONS</div>
         </div>
 
         <nav class="nav flex-column">
@@ -344,12 +743,10 @@
                 href="{{ route('alertes.index') }}">
                 <i class="fas fa-bell"></i> Alertes
             </a>
-            {{-- Lien Rapports commenté temporairement
             <a class="nav-link {{ request()->routeIs('rapports.*') ? 'active' : '' }}"
                 href="{{ route('rapports.index') }}">
                 <i class="fas fa-chart-bar"></i> Rapports
             </a>
-            --}}
 
             <a class="nav-link {{ request()->routeIs('statistiques.*') ? 'active' : '' }}"
                 href="{{ route('statistiques.index') }}">
@@ -424,23 +821,27 @@
             </div>
         </div>
 
-        <!-- Content -->
-        <div class="content-wrapper">
-            <!-- Messages Flash -->
+        <!-- Notifications -->
+        <div class="toast-flash-wrap">
             @if (session('success'))
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    <i class="fas fa-check-circle me-2"></i>{{ session('success') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="alert toast-flash toast-success fade show" role="alert">
+                    <i class="fas fa-check-circle toast-icon"></i>
+                    <div>{{ session('success') }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
                 </div>
             @endif
 
             @if (session('error'))
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    <i class="fas fa-exclamation-circle me-2"></i>{{ session('error') }}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <div class="alert toast-flash toast-error fade show" role="alert">
+                    <i class="fas fa-exclamation-circle toast-icon"></i>
+                    <div>{{ session('error') }}</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
                 </div>
             @endif
+        </div>
 
+        <!-- Content -->
+        <div class="content-wrapper">
             @yield('content')
         </div>
     </div>
@@ -551,6 +952,52 @@
                     });
                 });
             }
+
+            // Loader plein écran : masqué une fois la page prête, réaffiché à la navigation
+            // (avec un léger délai pour ne pas "flasher" sur les pages qui chargent instantanément)
+            const pageLoader = document.getElementById('page-loader');
+            if (pageLoader) {
+                pageLoader.classList.add('page-loader-hidden');
+                let loaderTimer = null;
+
+                const afficherLoader = function() {
+                    loaderTimer = setTimeout(function() {
+                        pageLoader.classList.remove('page-loader-hidden');
+                    }, 200);
+                };
+
+                document.querySelectorAll('a[href]:not([target="_blank"]):not([href^="#"]):not([data-bs-toggle])')
+                    .forEach(function(link) {
+                        link.addEventListener('click', function(e) {
+                            if (e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+                            afficherLoader();
+                        });
+                    });
+
+                document.querySelectorAll('form:not([data-no-loader])').forEach(function(form) {
+                    form.addEventListener('submit', function() {
+                        afficherLoader();
+                    });
+                });
+
+                // Toujours masquer le loader si on revient sur la page (bouton précédent, cache navigateur)
+                window.addEventListener('pageshow', function() {
+                    clearTimeout(loaderTimer);
+                    pageLoader.classList.add('page-loader-hidden');
+                });
+            }
+
+            // Spinner dans le bouton au moment de la soumission d'un formulaire
+            document.querySelectorAll('form').forEach(function(form) {
+                form.addEventListener('submit', function() {
+                    const btn = form.querySelector('button[type="submit"]');
+                    if (!btn || btn.disabled) return;
+
+                    btn.dataset.texteOriginal = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner me-2"></span>' + btn.dataset.texteOriginal;
+                });
+            });
         });
     </script>
 
@@ -558,11 +1005,11 @@
     <div class="modal fade" id="alertesModal" tabindex="-1" aria-labelledby="alertesModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
-                <div class="modal-header bg-danger text-white">
+                <div class="modal-header">
                     <h5 class="modal-title" id="alertesModalLabel">
-                        <i class="fas fa-bell me-2"></i>Alertes
+                        <i class="fas fa-bell me-2" style="color: var(--ceet-primary);"></i>Alertes
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"
                         aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -582,14 +1029,20 @@
                     @else
                         <div class="list-group">
                             @foreach ($alertes as $alerte)
+                                @php
+                                    [$typeIcon, $typeLabel, $typeBadge] = match ($alerte->type) {
+                                        'transaction_echouee' => ['exclamation-triangle text-danger', 'Transaction échouée', 'bg-danger'],
+                                        'anomalie' => ['exclamation-circle text-danger', 'Anomalie détectée', 'bg-danger'],
+                                        'fichier_import' => ['file-import text-warning', 'Import de fichier', 'bg-warning text-dark'],
+                                        default => ['info-circle text-secondary', 'Alerte', 'bg-secondary'],
+                                    };
+                                @endphp
                                 <a href="{{ route('alertes.show', $alerte) }}"
                                     class="list-group-item list-group-item-action" data-bs-dismiss="modal">
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div class="me-auto">
                                             <div class="fw-bold">
-                                                <i
-                                                    class="fas fa-{{ $alerte->priorite == 'haute' ? 'exclamation-triangle text-danger' : 'info-circle text-warning' }} me-2"></i>
-                                                {{ $alerte->titre }}
+                                                <i class="fas fa-{{ $typeIcon }} me-2"></i>{{ $typeLabel }}
                                             </div>
                                             <p class="mb-1">{{ $alerte->message }}</p>
                                             <small class="text-muted">
@@ -597,9 +1050,8 @@
                                                 {{ $alerte->partenaire->nom ?? 'System' }}
                                             </small>
                                         </div>
-                                        <span
-                                            class="badge {{ $alerte->priorite == 'haute' ? 'bg-danger' : 'bg-warning' }} rounded-pill mt-1">
-                                            {{ $alerte->priorite }}
+                                        <span class="badge {{ $typeBadge }} rounded-pill mt-1">
+                                            {{ $typeLabel }}
                                         </span>
                                     </div>
                                 </a>
@@ -609,7 +1061,8 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
-                    <a href="{{ route('alertes.index') }}" class="btn btn-danger">Voir toutes les alertes</a>
+                    <a href="{{ route('alertes.index') }}" class="btn"
+                        style="background:var(--ceet-primary);color:#fff;">Voir toutes les alertes</a>
                 </div>
             </div>
         </div>

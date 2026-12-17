@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Alerte;
 use App\Models\Partenaire;
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 
 class AlerteController extends Controller
 {
@@ -48,7 +48,7 @@ class AlerteController extends Controller
             'types_count' => Alerte::select('type')->distinct()->count(),
             'par_type' => Alerte::selectRaw('type, COUNT(*) as total')
                 ->groupBy('type')
-                ->pluck('total', 'type')
+                ->pluck('total', 'type'),
         ];
 
         $request->session()->put('alertes_last_seen_at', now());

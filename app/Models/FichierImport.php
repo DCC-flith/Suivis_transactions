@@ -14,6 +14,10 @@ class FichierImport extends Model
         'date_import',
         'statut',
         'nb_lignes_total',
+        'nb_lignes_importees',
+        'nb_lignes_rejetees',
+        'erreurs',
+        'date_fin',
         'nom_partenaire',
         'nom_fichier',
         'chemin_fichier',
@@ -21,6 +25,8 @@ class FichierImport extends Model
 
     protected $casts = [
         'date_import' => 'datetime',
+        'date_fin' => 'datetime',
+        'erreurs' => 'array',
     ];
 
     /**

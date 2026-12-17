@@ -23,16 +23,23 @@
                         </div>
                         <div class="col-md-2 col-sm-6 mb-md-0 mb-3">
                             <strong>Partenaire :</strong><br>
-                            <span class="badge bg-info">{{ $fichier->partenaire->nom }}</span>
+                            <span class="badge-soft">{{ $fichier->partenaire->nom }}</span>
                         </div>
                         <div class="col-md-2 col-sm-6 mb-md-0 mb-3">
                             <strong>Total Lignes :</strong><br>
-                            <span class="badge bg-primary">{{ number_format($fichier->nb_lignes_total) }}</span>
+                            <span class="badge-soft">{{ number_format($fichier->nb_lignes_total) }}</span>
                         </div>
                         <div class="col-md-2 col-sm-6 mb-md-0 mb-3">
                             <strong>Statut :</strong><br>
-                            <span class="badge"
-                                style="background-color: {{ $fichier->statut === 'termine' ? '#198754' : ($fichier->statut === 'en_cours' ? '#FFC107' : '#DC3545') }}; color: {{ $fichier->statut === 'en_cours' ? '#212529' : 'white' }};">
+                            @php
+                                $statutColor = match ($fichier->statut) {
+                                    'termine' => '#198754',
+                                    'en_cours' => '#b8430a',
+                                    default => '#dc3545',
+                                };
+                            @endphp
+                            <span class="badge-soft" style="color: {{ $statutColor }};">
+                                <i class="fas fa-circle" style="font-size: 6px; vertical-align: 1px;"></i>
                                 {{ ucfirst(str_replace('_', ' ', $fichier->statut)) }}
                             </span>
                         </div>
@@ -45,35 +52,39 @@
                     <!-- Statistiques de l'import -->
                     <div class="row mb-4">
                         <div class="col-md-3 col-sm-6 mb-3">
-                            <div class="card bg-primary text-white">
-                                <div class="card-body text-center">
-                                    <h6 class="text-white-50">Total Lignes</h6>
-                                    <h2>{{ number_format($fichier->nb_lignes_total) }}</h2>
+                            <div class="card kpi-card h-100" style="--kpi-color: var(--ceet-primary);">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-1">Total Lignes</h6>
+                                    <h2 class="mb-0" style="color: var(--ceet-primary);">{{ number_format($fichier->nb_lignes_total) }}</h2>
                                 </div>
+                                <i class="fas fa-list kpi-watermark"></i>
                             </div>
                         </div>
                         <div class="col-md-3 col-sm-6 mb-3">
-                            <div class="card bg-success text-white">
-                                <div class="card-body text-center">
-                                    <h6 class="text-white-50">Importées</h6>
-                                    <h2>{{ $transactions->total() }}</h2>
+                            <div class="card kpi-card h-100" style="--kpi-color: #198754;">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-1">Importées</h6>
+                                    <h2 class="mb-0 text-success">{{ $transactions->total() }}</h2>
                                 </div>
+                                <i class="fas fa-check-circle kpi-watermark"></i>
                             </div>
                         </div>
                         <div class="col-md-3 col-sm-6 mb-3">
-                            <div class="card bg-danger text-white">
-                                <div class="card-body text-center">
-                                    <h6 class="text-white-50">Rejetées</h6>
-                                    <h2>{{ number_format($fichier->nb_lignes_total - $transactions->total()) }}</h2>
+                            <div class="card kpi-card h-100" style="--kpi-color: #dc3545;">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-1">Rejetées</h6>
+                                    <h2 class="mb-0 text-danger">{{ number_format($fichier->nb_lignes_total - $transactions->total()) }}</h2>
                                 </div>
+                                <i class="fas fa-times-circle kpi-watermark"></i>
                             </div>
-                        </div> 
+                        </div>
                         <div class="col-md-3 col-sm-6 mb-3">
-                            <div class="card {{ $fichier->statut === 'termine' ? 'bg-success' : ($fichier->statut === 'en_cours' ? 'bg-warning' : 'bg-danger') }} text-white">
-                                <div class="card-body text-center">
-                                    <h6 class="text-white-50">Statut</h6>
-                                    <h4 class="mb-0">{{ ucfirst(str_replace('_', ' ', $fichier->statut)) }}</h4>
+                            <div class="card kpi-card h-100" style="--kpi-color: {{ $statutColor }};">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-1">Statut</h6>
+                                    <h4 class="mb-0" style="color: {{ $statutColor }};">{{ ucfirst(str_replace('_', ' ', $fichier->statut)) }}</h4>
                                 </div>
+                                <i class="fas fa-info-circle kpi-watermark"></i>
                             </div>
                         </div>
                     </div>
@@ -87,9 +98,9 @@
                                         <h6>Progression</h6>
                                         @php
                                             $progress =
-                                                $fichier->nb_lignes > 0
-                                                    ? (($fichier->nb_importees + $fichier->nb_erreurs) /
-                                                            $fichier->nb_lignes) *
+                                                $fichier->nb_lignes_total > 0
+                                                    ? (($fichier->nb_lignes_importees + $fichier->nb_lignes_rejetees) /
+                                                            $fichier->nb_lignes_total) *
                                                         100
                                                     : 0;
                                         @endphp
@@ -153,7 +164,7 @@
                         <div class="card-body">
                             @if ($transactions->count() > 0)
                                 <div class="table-responsive">
-                                    <table class="table-hover table-sm table">
+                                    <table class="table-sm table">
 
                                         <tbody>
                                             @foreach ($transactions as $transaction)
