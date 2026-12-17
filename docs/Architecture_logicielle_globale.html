@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Architecture logicielle globale — CEET Suivi des Transactions Prépayées</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+* { box-sizing: border-box; }
+body { font-family: "Segoe UI", Arial, sans-serif; color:#1f2937; font-size:10pt; line-height:1.45; margin:0; }
+.cover { height:260mm; display:flex; flex-direction:column; justify-content:center; text-align:center; page-break-after:always; border:1px solid #dbe4ee; }
+.cover h1 { color:#0f3d5e; font-size:28pt; margin:0 40px 18px; }
+.cover h2 { color:#287da5; font-size:16pt; margin:0 40px 70px; font-weight:500; }
+.cover .meta { margin-top:30px; color:#4b5563; }
+.cover .bar { height:8px; background:#287da5; margin:45px 50px 0; }
+h1 { color:#0f3d5e; border-bottom:2px solid #287da5; padding-bottom:6px; margin-top:0; }
+h2 { color:#287da5; margin-top:18px; }
+h3 { color:#33576a; }
+.page { page-break-before:always; }
+.badges span { display:inline-block; background:#eef6fa; color:#174d66; border:1px solid #c8dde8; border-radius:4px; padding:5px 9px; margin:3px; }
+table { width:100%; border-collapse:collapse; margin:10px 0 14px; }
+th { background:#0f3d5e; color:white; text-align:left; }
+th, td { border:1px solid #cbd5e1; padding:7px; vertical-align:top; }
+tr:nth-child(even) td { background:#f8fafc; }
+.diagram { background:#f5f9fb; border:1px solid #bdd1dc; border-radius:6px; padding:14px; margin:12px 0; }
+.box { border:1px solid #93b4c5; background:white; padding:8px 10px; margin:5px 0; border-radius:4px; }
+.flow { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.flow .box { flex:1; text-align:center; }
+.arrow { font-size:16pt; color:#287da5; }
+.columns { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.note { border-left:4px solid #287da5; background:#eff7fb; padding:9px 12px; }
+.warning { border-left:4px solid #c58a16; background:#fff8e7; padding:9px 12px; }
+ul, ol { margin-top:4px; }
+footer { position:fixed; bottom:-12mm; right:0; color:#64748b; font-size:8pt; }
+.toc { margin-top:20px; }
+.toc div { display:flex; justify-content:space-between; border-bottom:1px dotted #94a3b8; padding:7px 0; }
+.small { font-size:9pt; }
+</style>
+</head>
+<body>
+<section class="cover">
+  <h1>Architecture logicielle globale</h1>
+  <h2>Système de suivi des transactions prépayées CEET</h2>
+  <div class="badges">
+    <span>Laravel 12</span><span>PHP 8.2+</span><span>MySQL</span><span>Blade</span><span>Tailwind CSS</span><span>Queue</span><span>Scheduler</span>
+  </div>
+  <div class="meta">
+    <strong>Version :</strong> 1.0<br>
+    <strong>Date :</strong> 11 décembre 2026
+  </div>
+  <div class="bar"></div>
+</section>
+
+<section class="page">
+<h1>Sommaire</h1>
+<div class="toc">
+  <div><span>1. Présentation générale</span><span>3</span></div>
+  <div><span>2. Contexte fonctionnel</span><span>4</span></div>
+  <div><span>3. Architecture logique</span><span>5</span></div>
+  <div><span>4. Architecture applicative</span><span>6</span></div>
+  <div><span>5. Architecture des données</span><span>8</span></div>
+  <div><span>6. Processus d’import</span><span>10</span></div>
+  <div><span>7. Traitement automatique</span><span>12</span></div>
+  <div><span>8. Sécurité</span><span>13</span></div>
+  <div><span>9. Architecture de déploiement</span><span>14</span></div>
+  <div><span>10. Qualités et évolutions</span><span>15</span></div>
+</div>
+</section>
+
+<section class="page">
+<h1>1. Présentation générale</h1>
+<p>Le système de suivi des transactions prépayées de la CEET centralise les informations relatives aux recharges provenant des partenaires télécoms et bancaires. Il vise à améliorer la visibilité, le contrôle et l’analyse des transactions échangées entre les partenaires, CATVEND et SUPRIMA.</p>
+
+<h2>Objectifs</h2>
+<ul>
+  <li>centraliser les transactions de recharges prépayées ;</li>
+  <li>suivre les importations provenant des partenaires ;</li>
+  <li>identifier rapidement les transactions échouées ;</li>
+  <li>produire des statistiques et cumuls de vente ;</li>
+  <li>générer des alertes et des rapports ;</li>
+  <li>assurer la traçabilité des opérations et des erreurs.</li>
+</ul>
+
+<h2>Acteurs concernés</h2>
+<table>
+<tr><th>Acteur</th><th>Responsabilité principale</th></tr>
+<tr><td>Administrateur</td><td>Gestion complète des utilisateurs, partenaires, imports, rapports et paramètres.</td></tr>
+<tr><td>Gestionnaire</td><td>Suivi opérationnel des transactions, alertes, statistiques et cumuls.</td></tr>
+<tr><td>Partenaire</td><td>Consultation des données correspondant à son périmètre d’activité.</td></tr>
+<tr><td>Système planificateur</td><td>Exécution automatique des imports, nettoyages et rapports périodiques.</td></tr>
+</table>
+</section>
+
+<section class="page">
+<h1>2. Contexte fonctionnel</h1>
+<h2>Partenaires intégrés</h2>
+<table>
+<tr><th>Catégorie</th><th>Exemples de partenaires</th><th>Format d’échange</th></tr>
+<tr><td>Télécommunications</td><td>YAS (Togocom), MOOV Africa</td><td>Fichiers CSV</td></tr>
+<tr><td>Banques</td><td>SPT, CORIS Bank</td><td>Fichiers CSV</td></tr>
+</table>
+
+<h2>Flux métier simplifié</h2>
+<div class="diagram">
+  <div class="flow">
+    <div class="box"><strong>Partenaire</strong><br>Production du CSV</div><span class="arrow">→</span>
+    <div class="box"><strong>CATVEND</strong><br>Transit des données</div><span class="arrow">→</span>
+    <div class="box"><strong>Application CEET</strong><br>Contrôle et analyse</div><span class="arrow">→</span>
+    <div class="box"><strong>SUPRIMA</strong><br>Enregistrement final</div>
+  </div>
+</div>
+
+<h2>Fonctions principales</h2>
+<div class="columns">
+  <div>
+    <h3>Transactions</h3>
+    <ul><li>import manuel ou automatique</li><li>filtrage avancé</li><li>détection des doublons</li><li>export CSV</li></ul>
+  </div>
+  <div>
+    <h3>Pilotage</h3>
+    <ul><li>tableau de bord</li><li>statistiques quotidiennes</li><li>courbes sur sept jours</li><li>comparaison des partenaires</li></ul>
+  </div>
+  <div>
+    <h3>Contrôle</h3>
+    <ul><li>alertes sur échecs</li><li>historique des imports</li><li>lignes rejetées</li><li>logs applicatifs</li></ul>
+  </div>
+  <div>
+    <h3>Reporting</h3>
+    <ul><li>rapports journaliers</li><li>rapports mensuels</li><li>rapports par partenaire</li><li>calcul des cumuls</li></ul>
+  </div>
+</div>
+</section>
+
+<section class="page">
+<h1>3. Architecture logique</h1>
+<p>L’application adopte une architecture <strong>monolithique modulaire</strong> fondée sur le modèle MVC de Laravel. Les modules fonctionnels sont structurés autour des contrôleurs, des modèles Eloquent, des vues Blade et des jobs asynchrones.</p>
+
+<div class="diagram">
+  <div class="box" style="text-align:center"><strong>Utilisateurs</strong><br>Navigateur Web</div>
+  <div style="text-align:center;color:#287da5">↓ HTTPS / HTTP</div>
+  <div class="box" style="text-align:center"><strong>Routeur Laravel</strong><br>Routes web et routes d’authentification</div>
+  <div style="text-align:center;color:#287da5">↓</div>
+  <div class="box" style="text-align:center"><strong>Middlewares</strong><br>Authentification — vérification — rôles — CSRF</div>
+  <div style="text-align:center;color:#287da5">↓</div>
+  <div class="flow">
+    <div class="box"><strong>Contrôleurs</strong><br>Orchestration HTTP</div>
+    <span class="arrow">→</span>
+    <div class="box"><strong>Jobs et tâches planifiées</strong><br>Traitements différés</div>
+  </div>
+  <div style="text-align:center;color:#287da5">↓</div>
+  <div class="flow">
+    <div class="box"><strong>Modèles Eloquent</strong><br>Accès aux données</div>
+    <span class="arrow">→</span>
+    <div class="box"><strong>Vues Blade</strong><br>Rendu HTML</div>
+  </div>
+  <div style="text-align:center;color:#287da5">↓</div>
+  <div class="box" style="text-align:center"><strong>MySQL</strong><br>Persistance des données métier</div>
+</div>
+
+<h2>Justification du choix architectural</h2>
+<ul>
+  <li>simplicité de développement et de maintenance ;</li>
+  <li>bonne intégration avec l’écosystème Laravel ;</li>
+  <li>déploiement sur une infrastructure unique ;</li>
+  <li>séparation suffisante des responsabilités pour le périmètre actuel ;</li>
+  <li>possibilité d’extraire ultérieurement des modules en services ou API.</li>
+</ul>
+</section>
+
+<section class="page">
+<h1>4. Architecture applicative</h1>
+<h2>Couche présentation</h2>
+<p>La présentation est assurée par les vues Blade complétées par les bibliothèques Alpine.js, Tailwind CSS, Chart.js et Vite.</p>
+
+<h2>Contrôleurs fonctionnels</h2>
+<table>
+<tr><th>Contrôleur</th><th>Responsabilité</th></tr>
+<tr><td>DashboardController</td><td>Calcul des indicateurs de la veille, statistiques du jour, partenaires et alertes.</td></tr>
+<tr><td>TransactionController</td><td>Recherche, consultation, filtre, détail et export des transactions.</td></tr>
+<tr><td>ImportController</td><td>Création d’imports, téléversement des fichiers et suivi du traitement.</td></tr>
+<tr><td>AlerteController</td><td>Consultation, lecture et mise à jour des alertes.</td></tr>
+<tr><td>RapportController</td><td>Création, consultation, affichage et téléchargement des rapports.</td></tr>
+<tr><td>StatistiqueController</td><td>Calcul et fourniture des données statistiques.</td></tr>
+<tr><td>UserController</td><td>Administration des utilisateurs.</td></tr>
+<tr><td>ProfileController</td><td>Consultation et modification du profil utilisateur.</td></tr>
+</table>
+
+<h2>Couche métier</h2>
+<p>La logique métier combine les modèles Eloquent, les jobs et les tâches planifiées. Elle comprend notamment la validation des lignes CSV, la détection des doublons, la création des clients, le calcul des cumuls, la génération des alertes et la mise à jour des fichiers d’import.</p>
+
+<div class="note"><strong>Principe de séparation :</strong> les contrôleurs assurent principalement l’orchestration des requêtes HTTP, tandis que les traitements lourds sont confiés à <code>ImportTransactionsJob</code>.</div>
+</section>
+
+<section class="page">
+<h1>4. Architecture applicative — Structure technique</h1>
+<table>
+<tr><th>Répertoire</th><th>Contenu architectural</th></tr>
+<tr><td><code>routes/</code></td><td>Déclaration des routes Web, authentification et tâches planifiées.</td></tr>
+<tr><td><code>app/Http/Controllers</code></td><td>Contrôleurs associés aux cas d’utilisation.</td></tr>
+<tr><td><code>app/Http/Middleware</code></td><td>Authentification, vérification et contrôle des rôles.</td></tr>
+<tr><td><code>app/Models</code></td><td>Entités persistantes et relations Eloquent.</td></tr>
+<tr><td><code>app/Jobs</code></td><td>Traitements asynchrones, notamment l’import CSV.</td></tr>
+<tr><td><code>resources/views</code></td><td>Interfaces utilisateur en Blade.</td></tr>
+<tr><td><code>database/migrations</code></td><td>Évolution versionnée du schéma de la base.</td></tr>
+<tr><td><code>database/seeders</code></td><td>Initialisation des données de référence et des utilisateurs.</td></tr>
+<tr><td><code>storage/app</code></td><td>Fichiers téléversés et fichiers d’import.</td></tr>
+</table>
+
+<h2>Cycle de traitement HTTP</h2>
+<ol>
+  <li>réception de la requête par le serveur Web ;</li>
+  <li>détermination de la route correspondante ;</li>
+  <li>exécution des middlewares ;</li>
+  <li>appel du contrôleur ;</li>
+  <li>accès aux modèles ou lancement d’un job ;</li>
+  <li>rendu d’une vue ou redirection avec retour utilisateur.</li>
+</ol>
+</section>
+
+<section class="page">
+<h1>5. Architecture des données</h1>
+<h2>Entités principales</h2>
+<div class="diagram">
+  <div class="flow"><div class="box"><strong>Partenaire</strong><br>Identité du fournisseur</div><div class="box"><strong>FichierImport</strong><br>Lot de transactions</div></div>
+  <div style="text-align:center;color:#287da5">↘ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ↙</div>
+  <div class="box" style="text-align:center"><strong>Transaction</strong><br>Référence, compteur, date, montant, kWh, jeton, état</div>
+  <div style="text-align:center;color:#287da5">↓</div>
+  <div class="flow"><div class="box"><strong>Client</strong><br>Compteur et nom</div><div class="box"><strong>CumulVente</strong><br>Agrégations quotidiennes</div></div>
+  <div class="flow" style="margin-top:8px"><div class="box"><strong>Alerte</strong><br>Échec ou anomalie</div><div class="box"><strong>Rapport</strong><br>Synthèse périodique</div><div class="box"><strong>User</strong><br>Accès et rôles</div></div>
+</div>
+
+<h2>Relations fondamentales</h2>
+<table>
+<tr><th>Relation</th><th>Description</th></tr>
+<tr><td>Partenaire → Transactions</td><td>Un partenaire peut fournir plusieurs transactions.</td></tr>
+<tr><td>FichierImport → Transactions</td><td>Un fichier contient plusieurs transactions.</td></tr>
+<tr><td>Client → Transactions</td><td>Un compteur peut être associé à plusieurs transactions.</td></tr>
+<tr><td>Partenaire → Alertes</td><td>Une alerte peut concerner un partenaire spécifique.</td></tr>
+<tr><td>Partenaire → Rapports</td><td>Un rapport peut être établi pour un partenaire.</td></tr>
+</table>
+</section>
+
+<section class="page">
+<h1>5. Architecture des données — Modèle logique</h1>
+<table>
+<tr><th>Entité</th><th>Attributs fonctionnels principaux</th></tr>
+<tr><td><strong>Partenaire</strong></td><td>identifiant, nom, code, données de contact.</td></tr>
+<tr><td><strong>Client</strong></td><td>identifiant, numéro de compteur, nom du client.</td></tr>
+<tr><td><strong>Transaction</strong></td><td>partenaire, fichier, client, référence, compteur, date, unité, opérateur, numéro de reçu, kWh, montant, jeton, état d’échec.</td></tr>
+<tr><td><strong>FichierImport</strong></td><td>partenaire, nom, chemin, date, statut, nombre total/importé/rejeté, erreurs.</td></tr>
+<tr><td><strong>Alerte</strong></td><td>partenaire, type, message, déclencheur, date et état de lecture.</td></tr>
+<tr><td><strong>CumulVente</strong></td><td>partenaire, date ou période, nombres de transactions et montant cumulé.</td></tr>
+<tr><td><strong>Rapport</strong></td><td>partenaire, type, titre, période, totaux des transactions réussies et échouées.</td></tr>
+<tr><td><strong>User</strong></td><td>nom, adresse électronique, mot de passe haché, rôle.</td></tr>
+</table>
+
+<h2>Conventions</h2>
+<ul>
+  <li>clés techniques sous forme d’identifiants entiers ;</li>
+  <li>suppression logique des transactions avec <code>SoftDeletes</code> ;</li>
+  <li>dates manipulées avec Carbon ;</li>
+  <li>montants et quantités castés sous forme décimale ;</li>
+  <li>jetons normalisés lors de leur lecture ;</li>
+  <li>migrations utilisées pour maintenir le schéma.</li>
+</ul>
+</section>
+
+<section class="page">
+<h1>6. Processus d’import des transactions</h1>
+<h2>Modes d’import</h2>
+<div class="columns">
+  <div class="box"><strong>Import manuel</strong><br>L’utilisateur sélectionne un partenaire et téléverse un fichier depuis l’interface.</div>
+  <div class="box"><strong>Import automatique</strong><br>Le planificateur recherche les fichiers du jour précédent dans les dossiers des partenaires.</div>
+</div>
+
+<h2>Format CSV attendu</h2>
+<p>Le fichier utilise le séparateur « ; ». Les principales colonnes sont : référence, numéro de compteur, date de transaction, unité, opérateur, numéro de reçu, kWh, montant d’achat, jeton, indicateur d’échec et nom du client.</p>
+
+<h2>Séquence de traitement</h2>
+<div class="diagram small">
+  <div class="box">1. Téléversement ou détection du fichier</div>
+  <div style="text-align:center">↓</div>
+  <div class="box">2. Création de l’enregistrement FichierImport</div>
+  <div style="text-align:center">↓</div>
+  <div class="box">3. Dispatch du job ImportTransactionsJob</div>
+  <div style="text-align:center">↓</div>
+  <div class="box">4. Lecture, analyse et validation ligne par ligne</div>
+  <div style="text-align:center">↓</div>
+  <div class="box">5. Détection des doublons et création/récupération du client</div>
+  <div style="text-align:center">↓</div>
+  <div class="box">6. Persistance des transactions et création des alertes</div>
+  <div style="text-align:center">↓</div>
+  <div class="box">7. Mise à jour du cumul et état final de l’import</div>
+</div>
+</section>
+
+<section class="page">
+<h1>6. Processus d’import — Contrôle et traçabilité</h1>
+<h2>Résultats suivis</h2>
+<table>
+<tr><th>Indicateur</th><th>Utilité</th></tr>
+<tr><td>Nombre total de lignes</td><td>Volume lu dans le fichier.</td></tr>
+<tr><td>Lignes importées</td><td>Nombre de transactions correctement enregistrées.</td></tr>
+<tr><td>Lignes rejetées</td><td>Nombre de lignes invalides ou en double.</td></tr>
+<tr><td>Erreurs JSON</td><td>Motifs détaillés permettant le diagnostic.</td></tr>
+<tr><td>Date de début et de fin</td><td>Mesure de la durée et suivi de l’exécution.</td></tr>
+<tr><td>Statut</td><td>En cours, terminé ou en erreur.</td></tr>
+</table>
+
+<h2>Contrôles réalisés</h2>
+<ul>
+  <li>format des données ;</li>
+  <li>présence des valeurs obligatoires ;</li>
+  <li>unicité de la référence de transaction ;</li>
+  <li>normalisation du montant, du kWh et du jeton ;</li>
+  <li>détermination du statut réussite ou échec ;</li>
+  <li>association à un partenaire et à un fichier d’import ;</li>
+  <li>création d’une alerte pour les transactions échouées.</li>
+</ul>
+
+<div class="warning"><strong>Point d’attention :</strong> les transactions reprises après un échec doivent être isolées afin de prévenir les erreurs partielles ou les imports simultanés du même fichier.</div>
+</section>
+
+<section class="page">
+<h1>7. Traitement automatique</h1>
+<h2>Planificateur Laravel</h2>
+<table>
+<tr><th>Tâche</th><th>Période</th><th>Action</th></tr>
+<tr><td>Import quotidien</td><td>Chaque jour à 08 h 00</td><td>Recherche des nouveaux CSV, création des imports et dispatch des jobs.</td></tr>
+<tr><td>Nettoyage des alertes</td><td>Chaque semaine</td><td>Suppression des alertes créées depuis plus de trente jours.</td></tr>
+<tr><td>Rapports mensuels</td><td>Premier jour du mois à 09 h 00</td><td>Agrégation du mois précédent pour chaque partenaire.</td></tr>
+</table>
+
+<h2>Files d’attente</h2>
+<p><code>ImportTransactionsJob</code> implémente l’interface <code>ShouldQueue</code>. Le traitement des fichiers peut ainsi être déposé dans une file d’attente afin d’éviter de bloquer les utilisateurs pendant le traitement.</p>
+
+<div class="diagram">
+  <div class="flow">
+    <div class="box"><strong>Déclencheur</strong><br>Interface ou Scheduler</div><span class="arrow">→</span>
+    <div class="box"><strong>Queue Laravel</strong><br>Job en attente</div><span class="arrow">→</span>
+    <div class="box"><strong>Worker</strong><br>Exécution du job</div><span class="arrow">→</span>
+    <div class="box"><strong>MySQL / Storage</strong><br>Résultat persistant</div>
+  </div>
+</div>
+
+<h2>Commande d’exploitation</h2>
+<div class="box"><code>php artisan schedule:run</code><br><code>php artisan queue:work</code></div>
+</section>
+
+<section class="page">
+<h1>8. Sécurité</h1>
+<h2>Mesures applicatives</h2>
+<ul>
+  <li>authentification obligatoire pour les fonctions métier ;</li>
+  <li>vérification de l’adresse électronique ;</li>
+  <li>restriction des ressources administratives aux rôles autorisés ;</li>
+  <li>middleware de contrôle des rôles ;</li>
+  <li>protection CSRF pour les formulaires ;</li>
+  <li>hachage des mots de passe ;</li>
+  <li>validation côté serveur des paramètres et fichiers ;</li>
+  <li>limitation de taille des fichiers téléversés ;</li>
+  <li>restrictions sur les extensions autorisées.</li>
+</ul>
+
+<h2>Rôles fonctionnels</h2>
+<table>
+<tr><th>Rôle</th><th>Portée prévue</th></tr>
+<tr><td>Administrateur</td><td>Administration complète, utilisateurs, configuration et consultation globale.</td></tr>
+<tr><td>Gestionnaire</td><td>Suivi opérationnel des transactions, imports, alertes et rapports.</td></tr>
+<tr><td>Partenaire</td><td>Accès limité aux données et rapports de son périmètre.</td></tr>
+</table>
+
+<h2>Recommandations</h2>
+<ul>
+  <li>externaliser les secrets dans les variables d’environnement ;</li>
+  <li>désactiver l’affichage détaillé des erreurs en production ;</li>
+  <li>prévoir une politique de renouvellement des mots de passe ;</li>
+  <li>garder les journaux applicatifs à des fins d’audit ;</li>
+  <li>restreindre les accès réseau entre l’application, MySQL et le stockage.</li>
+</ul>
+</section>
+
+<section class="page">
+<h1>9. Architecture de déploiement</h1>
+<div class="diagram">
+  <div class="flow">
+    <div class="box"><strong>Navigateurs</strong><br>Administrateurs, gestionnaires, partenaires</div><span class="arrow">→</span>
+    <div class="box"><strong>Serveur Web</strong><br>Apache ou Nginx</div><span class="arrow">→</span>
+    <div class="box"><strong>PHP / Laravel</strong><br>Application métier</div>
+  </div>
+  <div class="flow" style="margin-top:10px">
+    <div class="box"><strong>MySQL</strong><br>Données persistantes</div>
+    <div class="box"><strong>Storage</strong><br>Fichiers CSV</div>
+    <div class="box"><strong>Cron</strong><br>Tâches planifiées</div>
+    <div class="box"><strong>Queue Worker</strong><br>Jobs asynchrones</div>
+  </div>
+</div>
+
+<h2>Prérequis</h2>
+<ul>
+  <li>PHP 8.2 ou supérieur ;</li>
+  <li>Laravel 12 ;</li>
+  <li>MySQL 8.0 ou compatible ;</li>
+  <li>Composer ;</li>
+  <li>Node.js et npm pour les ressources frontend ;</li>
+  <li>serveur Apache ou Nginx ;</li>
+  <li>planificateur Cron ;</li>
+  <li>processeur de files d’attente actif.</li>
+</ul>
+
+<h2>Déploiement minimal</h2>
+<ol>
+  <li>installation des dépendances Composer et npm ;</li>
+  <li>création du fichier d’environnement ;</li>
+  <li>génération de la clé applicative ;</li>
+  <li>configuration de la base MySQL ;</li>
+  <li>exécution des migrations ;</li>
+  <li>création du lien de stockage ;</li>
+  <li>démarrage du serveur Web, du worker et du planificateur.</li>
+</ol>
+</section>
+
+<section class="page">
+<h1>10. Qualités architecturales et évolutions</h1>
+<h2>Qualités actuelles</h2>
+<table>
+<tr><th>Qualité</th><th>Apport</th></tr>
+<tr><td>Maintenabilité</td><td>Organisation MVC claire et séparation par domaine fonctionnel.</td></tr>
+<tr><td>Traçabilité</td><td>Fichiers d’import, compteurs, erreurs et alertes persistés.</td></tr>
+<tr><td>Scalabilité limitée</td><td>Traitement différé des imports grâce aux jobs.</td></tr>
+<tr><td>Réutilisabilité</td><td>Modèles Eloquent partageables entre contrôleurs et jobs.</td></tr>
+<tr><td>Observabilité</td><td>Statuts d’import et journaux applicatifs.</td></tr>
+</table>
+
+<h2>Évolutions recommandées</h2>
+<ul>
+  <li>introduire une couche Service pour centraliser les règles métier ;</li>
+  <li>ajouter des transactions de base de données autour des imports ;</li>
+  <li>utiliser Redis pour le cache et les files d’attente ;</li>
+  <li>ajouter des tests unitaires et fonctionnels complets ;</li>
+  <li>exposer une API REST sécurisée pour les échanges partenaires ;</li>
+  <li>déployer avec Docker pour standardiser les environnements ;</li>
+  <li>mettre les fichiers CSV sur un stockage distant ;</li>
+  <li>centraliser les journaux et les métriques ;</li>
+  <li>affiner les permissions par ressource et par partenaire.</li>
+</ul>
+
+<div class="note"><strong>Conclusion :</strong> l’architecture proposée répond au périmètre actuel du projet grâce à une organisation Laravel simple, modulaire et traçable. Elle fournit une base fiable pour les imports, le suivi opérationnel, les alertes et les rapports, tout en conservant des possibilités d’évolution progressive.</div>
+</section>
+
+<footer>CEET — Architecture logicielle globale — 11 décembre 2026</footer>
+</body>
+</html>
