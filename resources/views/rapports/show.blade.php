@@ -23,7 +23,7 @@
                 <div class="row mb-4">
                     <div class="col-md-3">
                         <strong>Type :</strong><br>
-                        <span class="badge" style="background-color: var(--ceet-primary); color: white;">{{ ucfirst($rapport->type) }}</span>
+                        <span class="badge-soft">{{ ucfirst($rapport->type) }}</span>
                     </div>
                     <div class="col-md-3">
                         <strong>Période :</strong><br>
@@ -32,7 +32,7 @@
                     <div class="col-md-3">
                         <strong>Partenaire :</strong><br>
                         @if($rapport->partenaire)
-                            <span class="badge bg-info">{{ $rapport->partenaire->nom }}</span>
+                            <span class="badge-soft">{{ $rapport->partenaire->nom }}</span>
                         @else
                             <span class="text-muted">Tous les partenaires</span>
                         @endif
@@ -120,7 +120,7 @@
                     </div>
                     <div class="card-body">
                         <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
-                            <table class="table table-hover table-sm">
+                            <table class="table table-sm">
                                 <thead class="table-light sticky-top">
                                     <tr>
                                         <th>Date</th>

@@ -19,7 +19,7 @@
                     <!-- /.card-header -->
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table table-bordered table-hover">
+                            <table class="table">
                                 <thead>
                                     <tr>
                                         <th style="width: 10px">#</th>

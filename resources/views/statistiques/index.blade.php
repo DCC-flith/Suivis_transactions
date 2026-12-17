@@ -3,12 +3,20 @@
 @section('page-title', 'Statistiques')
 
 @section('content')
+    <style>
+        #evolutionChart {
+            width: 100% !important;
+            height: 380px !important;
+            display: block;
+        }
+    </style>
+
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4>Statistiques des ventes</h4>
     </div>
 
     <div class="card p-3 mb-3">
-        <form id="filtersForm" class="row g-2 align-items-end">
+        <form id="filtersForm" class="row g-3 justify-content-center align-items-end">
             <div class="col-md-3">
                 <label class="form-label">Partenaire</label>
                 <select name="partenaire_id" id="partenaire_id" class="form-select">
@@ -40,9 +48,9 @@
                 <input type="date" id="end" name="end" value="{{ optional($endDate)->toDateString() }}" class="form-control">
             </div>
 
-            <div class="col-md-3 d-flex gap-2">
-                <button id="applyFilters" class="btn btn-primary">Appliquer</button>
-                <button id="resetFilters" type="button" class="btn btn-outline-secondary">Réinitialiser</button>
+            <div class="col-auto d-flex gap-2">
+                <button type="button" id="applyFilters" class="btn btn-primary">Appliquer</button>
+                <button type="button" id="resetFilters" class="btn btn-outline-secondary">Réinitialiser</button>
             </div>
         </form>
     </div>
@@ -95,9 +103,13 @@
         </div>
     </div>
 
-    <div class="card p-3 mb-3">
-        <h5>Evolution des ventes</h5>
-        <canvas id="evolutionChart" height="100"></canvas>
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="fas fa-chart-area me-2"></i>Évolution des ventes</h5>
+        </div>
+        <div class="card-body p-0">
+            <canvas id="evolutionChart"></canvas>
+        </div>
     </div>
 
     <div class="card p-3 mb-5">
@@ -130,9 +142,25 @@
             return new Intl.NumberFormat('fr-FR', {style: 'currency', currency: 'XOF', maximumFractionDigits:2}).format(v);
         }
 
-        function fetchAndRender(params = {}) {
+        function demarrerSpinner(btn) {
+            if (!btn || btn.disabled) return;
+            btn.dataset.texteOriginal = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="spinner me-2"></span>' + btn.dataset.texteOriginal;
+        }
+
+        function arreterSpinner(btn) {
+            if (!btn || btn.dataset.texteOriginal === undefined) return;
+            btn.disabled = false;
+            btn.innerHTML = btn.dataset.texteOriginal;
+            delete btn.dataset.texteOriginal;
+        }
+
+        function fetchAndRender(params = {}, btn = null) {
             const url = new URL(dataUrl, window.location.origin);
             Object.keys(params).forEach(k => params[k] !== null && params[k] !== undefined && url.searchParams.set(k, params[k]));
+
+            demarrerSpinner(btn);
 
             fetch(url)
                 .then(r => r.json())
@@ -140,6 +168,9 @@
                     // KPIs
                     const total = json.comparison ? json.comparison.periodA.total : (json.totals.reduce((a,b)=>a+b,0) || 0);
                     document.getElementById('kpi-total').textContent = formatCurrency(total);
+                    document.getElementById('kpi-count').textContent = json.count ?? 0;
+                    document.getElementById('kpi-avg').textContent = formatCurrency(json.avg ?? 0);
+                    document.getElementById('kpi-failed').textContent = json.failedCount ?? 0;
 
                     // Evolution chart
                     const labels = json.labels || [];
@@ -147,6 +178,10 @@
 
                     if (!evolutionChart) {
                         const ctx = document.getElementById('evolutionChart').getContext('2d');
+                        const degrade = ctx.createLinearGradient(0, 0, 0, 380);
+                        degrade.addColorStop(0, 'rgba(232, 89, 12, 0.35)');
+                        degrade.addColorStop(1, 'rgba(232, 89, 12, 0)');
+
                         evolutionChart = new Chart(ctx, {
                             type: 'line',
                             data: {
@@ -155,11 +190,16 @@
                                     label: 'Montant (XOF)',
                                     data: totals,
                                     borderColor: '#e8590c',
-                                    backgroundColor: 'rgba(232,89,12,0.1)',
+                                    backgroundColor: degrade,
                                     fill: true,
                                 }]
                             },
-                            options: {responsive:true, scales:{y:{beginAtZero:true}}}
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                layout: { padding: 12 },
+                                scales: { y: { beginAtZero: true } },
+                            }
                         });
                     } else {
                         evolutionChart.data.labels = labels;
@@ -189,23 +229,57 @@
                             </div>
                         `;
                     }
-                });
+                })
+                .finally(() => arreterSpinner(btn));
+        }
+
+        // Calcule les dates de début/fin (format YYYY-MM-DD) pour une période rapide donnée.
+        // L'endpoint AJAX ne connaît que start/end : on les calcule donc côté client.
+        function datesPourPeriode(period) {
+            const iso = d => d.toISOString().slice(0, 10);
+            const today = new Date();
+
+            switch (period) {
+                case 'day':
+                    return { start: iso(today), end: iso(today) };
+                case 'month': {
+                    const debut = new Date(today.getFullYear(), today.getMonth(), 1);
+                    return { start: iso(debut), end: iso(today) };
+                }
+                case 'year': {
+                    const debut = new Date(today.getFullYear(), 0, 1);
+                    return { start: iso(debut), end: iso(today) };
+                }
+                default: { // 30d
+                    const debut = new Date(today);
+                    debut.setDate(debut.getDate() - 29);
+                    return { start: iso(debut), end: iso(today) };
+                }
+            }
         }
 
         document.addEventListener('DOMContentLoaded', function () {
             const applyBtn = document.getElementById('applyFilters');
             const resetBtn = document.getElementById('resetFilters');
+            const periodSelect = document.getElementById('period');
+            const startInput = document.getElementById('start');
+            const endInput = document.getElementById('end');
+
+            // Choisir une période rapide recalcule immédiatement les dates de début/fin affichées
+            periodSelect.addEventListener('change', function () {
+                const { start, end } = datesPourPeriode(periodSelect.value);
+                startInput.value = start;
+                endInput.value = end;
+            });
 
             applyBtn.addEventListener('click', function (e) {
                 e.preventDefault();
                 const partenaire = document.getElementById('partenaire_id').value;
-                const start = document.getElementById('start').value;
-                const end = document.getElementById('end').value;
-                const period = document.getElementById('period').value;
+                const start = startInput.value;
+                const end = endInput.value;
 
                 const params = { partenaire_id: partenaire || null, start: start || null, end: end || null };
-                if (period && !start && !end) params.period = period;
-                fetchAndRender(params);
+                fetchAndRender(params, applyBtn);
             });
 
             resetBtn.addEventListener('click', function () {
@@ -213,17 +287,18 @@
                 document.getElementById('period').value = '30d';
                 document.getElementById('start').value = '';
                 document.getElementById('end').value = '';
-                fetchAndRender();
+                fetchAndRender({}, resetBtn);
             });
 
-            document.getElementById('applyCompare').addEventListener('click', function () {
+            const compareBtn = document.getElementById('applyCompare');
+            compareBtn.addEventListener('click', function () {
                 const partenaire = document.getElementById('partenaire_id').value;
                 const start = document.getElementById('start').value;
                 const end = document.getElementById('end').value;
                 const compareStart = document.getElementById('compare_start').value;
                 const compareEnd = document.getElementById('compare_end').value;
                 const params = { partenaire_id: partenaire || null, start: start || null, end: end || null, compare_start: compareStart || null, compare_end: compareEnd || null };
-                fetchAndRender(params);
+                fetchAndRender(params, compareBtn);
             });
 
             // initial load

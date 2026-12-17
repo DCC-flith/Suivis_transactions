@@ -38,7 +38,8 @@
             --ceet-danger-bg: #fdecec;
             --ceet-danger-border: #f0d7d7;
             --ceet-success: #1e7e34;
-            --ceet-info: #0c5b96;
+            /* Neutre (ni orange ni rouge/vert sémantique) - remplace le bleu hors charte */
+            --ceet-info: #8a7a63;
 
             /* Rétro-compatibilité (ancienne variable, encore lue dans certaines vues) */
             --ceet-secondary: var(--ceet-accent);
@@ -82,6 +83,19 @@
             --bs-btn-focus-shadow-rgb: 232, 89, 12;
         }
 
+        /* Retinter les callouts "info" de Bootstrap (bleu) en orange charte */
+        /* Callout "info" sobre : pas de fond ni de couleur, juste du texte discret */
+        .alert-info {
+            --bs-alert-color: var(--ceet-text-label);
+            --bs-alert-bg: transparent;
+            --bs-alert-border-color: transparent;
+            padding-left: 0;
+        }
+
+        .alert-info i {
+            color: var(--ceet-text-muted);
+        }
+
         body {
             font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: var(--ceet-bg);
@@ -95,21 +109,36 @@
             left: 0;
             height: 100vh;
             width: var(--sidebar-width);
-            background: var(--ceet-card-bg);
-            border-right: 1px solid var(--ceet-border);
-            padding-top: 20px;
+            background: #b02a37;
             overflow-y: auto;
             overflow-x: hidden;
             z-index: 1000;
-            display: flex;
-            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
         }
 
         .sidebar .logo {
-            text-align: center;
-            color: var(--ceet-text);
-            padding: 10px 20px 20px;
-            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-align: left;
+            color: white;
+            height: 79px;
+            box-sizing: border-box;
+            padding: 0 20px;
+            margin-bottom: 20px;
+        }
+
+        .sidebar .logo img {
+            width: 56px;
+            height: 56px;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
+        .sidebar .logo div {
+            font-weight: bold;
+            font-size: 0.95rem;
+            line-height: 1.25;
         }
 
         .sidebar .logo h4 {
@@ -119,57 +148,32 @@
 
         .sidebar .logo small {
             font-size: 0.8rem;
-            color: var(--ceet-text-muted);
-        }
-
-        .sidebar nav.nav {
-            flex: 1;
+            opacity: 0.9;
         }
 
         .sidebar .nav-link {
-            color: var(--ceet-text-label);
-            padding: 11px 20px;
-            margin: 3px 12px;
-            border-radius: 10px;
-            font-weight: 500;
-            transition: background-color .15s, color .15s;
+            color: white;
+            padding: 12px 25px;
+            margin: 5px 15px;
+            border-radius: 8px;
+            transition: all 0.3s;
         }
 
         .sidebar .nav-link:hover {
-            background-color: var(--ceet-primary-light);
-            color: var(--ceet-primary-dark);
+            background-color: white;
+            color: #b02a37;
+            transform: translateX(5px);
         }
 
         .sidebar .nav-link.active {
-            background-color: var(--ceet-primary-light);
-            color: var(--ceet-primary-dark);
+            background-color: white;
+            color: #b02a37;
             font-weight: 600;
         }
 
         .sidebar .nav-link i {
-            width: 22px;
+            width: 25px;
             margin-right: 10px;
-            text-align: center;
-        }
-
-        /* Motif décoratif en bas de sidebar - isolé pour ne jamais rogner le contenu du dessus */
-        .sidebar-motif-clip {
-            overflow: hidden;
-            height: 90px;
-            position: relative;
-            flex-shrink: 0;
-        }
-
-        .sidebar-motif-clip::after {
-            content: '';
-            position: absolute;
-            width: 220px;
-            height: 220px;
-            right: -80px;
-            bottom: -140px;
-            border-radius: 50%;
-            background: var(--ceet-gradient);
-            opacity: .12;
         }
 
         .main-content {
@@ -201,13 +205,12 @@
         .card {
             border: 1px solid var(--ceet-border);
             border-radius: 14px;
-            box-shadow: 0 3px 14px rgba(43, 36, 32, 0.05);
             margin-bottom: 20px;
         }
 
         .card-header {
             background-color: var(--ceet-card-bg);
-            border-bottom: 2px solid var(--ceet-primary);
+            border-bottom: none;
             border-radius: 14px 14px 0 0 !important;
             font-weight: 600;
             padding: 15px 20px;
@@ -236,6 +239,60 @@
             color: white;
         }
 
+        /* Badge sobre : pour une simple information (partenaire, total, type...),
+           sans fond ni couleur saturée - juste du texte discret. */
+        .badge-soft {
+            background: transparent;
+            color: var(--ceet-text-label);
+            font-weight: 600;
+            padding: 0;
+            border-radius: 0;
+        }
+
+        /* ===== Champs de formulaire (selects, inputs) ===== */
+        .form-label {
+            font-weight: 600;
+            font-size: .85rem;
+            color: var(--ceet-text-label);
+            margin-bottom: 6px;
+        }
+
+        .form-control,
+        .form-select {
+            border: 1px solid var(--ceet-border);
+            border-radius: 10px;
+            padding: 9px 14px;
+            font-size: .92rem;
+            color: var(--ceet-text);
+            background-color: var(--ceet-card-bg);
+            transition: border-color .15s, box-shadow .15s;
+        }
+
+        .form-select {
+            /* Chevron recoloré dans le ton du texte (au lieu du gris par défaut) */
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%236b5d4f' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--ceet-primary);
+            box-shadow: 0 0 0 3px var(--ceet-primary-light);
+        }
+
+        .form-control::placeholder {
+            color: var(--ceet-text-muted);
+        }
+
+        .form-check-input:checked {
+            background-color: var(--ceet-primary);
+            border-color: var(--ceet-primary);
+        }
+
+        .form-check-input:focus {
+            border-color: var(--ceet-primary);
+            box-shadow: 0 0 0 3px var(--ceet-primary-light);
+        }
+
         /* ===== Boutons icône seule (actions de tableau) ===== */
         .icon-button {
             width: 34px;
@@ -243,27 +300,80 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            border-radius: 8px;
-            border: 1px solid var(--ceet-border);
-            background: var(--ceet-card-bg);
+            border: none;
+            background: transparent;
             color: var(--ceet-text-label);
-            transition: background-color .15s, color .15s, border-color .15s;
+            text-decoration: none;
+            transition: color .15s;
         }
 
         .icon-button:hover {
-            background: var(--ceet-primary-light);
             color: var(--ceet-primary-dark);
-            border-color: var(--ceet-primary);
         }
 
         /* Modificateur pour une action destructrice (suppression) */
         .icon-button-danger:hover {
-            background: var(--ceet-danger-bg);
             color: var(--ceet-danger);
-            border-color: var(--ceet-danger-border);
+        }
+
+        /* ===== Scrollbar ===== */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: var(--ceet-border) transparent;
+        }
+
+        *::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        *::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        *::-webkit-scrollbar-thumb {
+            background-color: var(--ceet-border);
+            border-radius: 8px;
+        }
+
+        *::-webkit-scrollbar-thumb:hover {
+            background-color: var(--ceet-text-muted);
         }
 
         /* ===== Tableaux ===== */
+        .table {
+            --bs-table-bg: transparent;
+            margin-bottom: 0;
+        }
+
+        .table > thead > tr > th {
+            font-size: .78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: .03em;
+            color: var(--ceet-text-label);
+            border-bottom: 1px solid var(--ceet-border);
+            padding: 12px 15px;
+            background: transparent;
+        }
+
+        .table > tbody > tr > td {
+            padding: 13px 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid var(--ceet-border);
+        }
+
+        .table > tbody > tr:last-child > td {
+            border-bottom: none;
+        }
+
+        /* Pas de survol sur les lignes de tableau */
+        .table-hover > tbody > tr:hover > * {
+            --bs-table-accent-bg: transparent;
+            background-color: transparent;
+            color: inherit;
+        }
+
         .stats-table th:not(:first-child),
         .stats-table td:not(:first-child) {
             text-align: center;
@@ -272,6 +382,30 @@
         .detail-table th:nth-child(n+4),
         .detail-table td:nth-child(n+4) {
             text-align: center;
+        }
+
+        /* Boutons de défilement horizontal pour tableaux larges */
+        .table-scroll-nav {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .table-scroll-nav button {
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            border: 1px solid var(--ceet-border);
+            background: var(--ceet-card-bg);
+            color: var(--ceet-text-label);
+        }
+
+        .table-scroll-nav button:hover {
+            background: var(--ceet-primary-light);
+            color: var(--ceet-primary-dark);
+            border-color: var(--ceet-primary);
         }
 
         .alert-count {
@@ -404,6 +538,62 @@
             margin-left: auto;
         }
 
+        /* ===== Spinners (chargement de page / boutons) ===== */
+        @keyframes ceet-spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid rgba(255, 255, 255, .45);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: ceet-spin .6s linear infinite;
+            vertical-align: -2px;
+        }
+
+        .spinner-sm {
+            width: .8rem;
+            height: .8rem;
+        }
+
+        /* Variante sombre : pour un spinner sur fond clair (bouton outline, icon-button...) */
+        .spinner-dark {
+            border-color: var(--ceet-border);
+            border-top-color: var(--ceet-primary);
+        }
+
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            background: rgba(247, 245, 242, .6);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 1;
+            transition: opacity .15s ease;
+        }
+
+        #page-loader.page-loader-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        #page-loader .spinner {
+            width: 2.2rem;
+            height: 2.2rem;
+            border-width: 3px;
+            border-color: var(--ceet-border);
+            border-top-color: var(--ceet-primary);
+        }
+
         /* ===== Modales "douces" ===== */
         .modal-content {
             border: none;
@@ -412,10 +602,8 @@
             overflow: hidden;
         }
 
-        .modal-header.bg-ceet-gradient {
-            background: var(--ceet-gradient);
-            color: white;
-            border: none;
+        .modal-header {
+            border-bottom: 1px solid var(--ceet-border);
         }
 
         .modal-backdrop.show {
@@ -521,6 +709,9 @@
 </head>
 
 <body>
+    <!-- Loader plein écran (affiché à chaque navigation) -->
+    <div id="page-loader"><div class="spinner"></div></div>
+
     <!-- Bouton de toggle pour mobile -->
     <button id="toggle-sidebar" class="toggle-sidebar">
         <i class="fas fa-bars"></i>
@@ -532,9 +723,8 @@
     <!-- Sidebar -->
     <div id="sidebar" class="sidebar">
         <div class="logo">
-            <img src="{{ asset('images/ceet-logo.png') }}" alt="CEET Logo"
-                style="width: 60px; height: auto; margin-bottom: 10px;">
-            <div style="font-weight: bold; font-size: 1rem;">SUIVI DES TRANSACTIONS</div>
+            <img src="{{ asset('images/ceet-logo.png') }}" alt="CEET Logo">
+            <div>SUIVI DES TRANSACTIONS</div>
         </div>
 
         <nav class="nav flex-column">
@@ -585,8 +775,6 @@
                 </button>
             </form>
         </nav>
-
-        <div class="sidebar-motif-clip" aria-hidden="true"></div>
     </div>
 
     <!-- Main Content -->
@@ -764,6 +952,52 @@
                     });
                 });
             }
+
+            // Loader plein écran : masqué une fois la page prête, réaffiché à la navigation
+            // (avec un léger délai pour ne pas "flasher" sur les pages qui chargent instantanément)
+            const pageLoader = document.getElementById('page-loader');
+            if (pageLoader) {
+                pageLoader.classList.add('page-loader-hidden');
+                let loaderTimer = null;
+
+                const afficherLoader = function() {
+                    loaderTimer = setTimeout(function() {
+                        pageLoader.classList.remove('page-loader-hidden');
+                    }, 200);
+                };
+
+                document.querySelectorAll('a[href]:not([target="_blank"]):not([href^="#"]):not([data-bs-toggle])')
+                    .forEach(function(link) {
+                        link.addEventListener('click', function(e) {
+                            if (e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+                            afficherLoader();
+                        });
+                    });
+
+                document.querySelectorAll('form:not([data-no-loader])').forEach(function(form) {
+                    form.addEventListener('submit', function() {
+                        afficherLoader();
+                    });
+                });
+
+                // Toujours masquer le loader si on revient sur la page (bouton précédent, cache navigateur)
+                window.addEventListener('pageshow', function() {
+                    clearTimeout(loaderTimer);
+                    pageLoader.classList.add('page-loader-hidden');
+                });
+            }
+
+            // Spinner dans le bouton au moment de la soumission d'un formulaire
+            document.querySelectorAll('form').forEach(function(form) {
+                form.addEventListener('submit', function() {
+                    const btn = form.querySelector('button[type="submit"]');
+                    if (!btn || btn.disabled) return;
+
+                    btn.dataset.texteOriginal = btn.innerHTML;
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner me-2"></span>' + btn.dataset.texteOriginal;
+                });
+            });
         });
     </script>
 
@@ -771,11 +1005,11 @@
     <div class="modal fade" id="alertesModal" tabindex="-1" aria-labelledby="alertesModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
-                <div class="modal-header bg-ceet-gradient">
+                <div class="modal-header">
                     <h5 class="modal-title" id="alertesModalLabel">
-                        <i class="fas fa-bell me-2"></i>Alertes
+                        <i class="fas fa-bell me-2" style="color: var(--ceet-primary);"></i>Alertes
                     </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"
                         aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
