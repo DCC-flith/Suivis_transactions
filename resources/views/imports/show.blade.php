@@ -138,12 +138,20 @@
                                                 </thead>
                                                 <tbody>
                                                     @foreach ($fichier->erreurs as $erreur)
+                                                        @php
+                                                            // ImportTransactionsJob enregistre chaque erreur en texte : « Ligne N : message »
+                                                            if (is_string($erreur)) {
+                                                                preg_match('/^Ligne (\d+) : (.*)$/su', $erreur, $morceaux);
+                                                                $erreur = ['ligne' => $morceaux[1] ?? '?', 'message' => $morceaux[2] ?? $erreur];
+                                                            }
+                                                            $donnees = $erreur['data'] ?? null;
+                                                        @endphp
                                                         <tr>
-                                                            <td><span class="badge bg-danger">{{ $erreur['ligne'] }}</span>
+                                                            <td><span class="badge bg-danger">{{ $erreur['ligne'] ?? '?' }}</span>
                                                             </td>
-                                                            <td><span class="text-danger">{{ $erreur['message'] }}</span>
+                                                            <td><span class="text-danger">{{ $erreur['message'] ?? '' }}</span>
                                                             </td>
-                                                            <td><small><code>{{ is_array($erreur['data']) ? json_encode($erreur['data']) : $erreur['data'] }}</code></small>
+                                                            <td><small><code>{{ is_array($donnees) ? json_encode($donnees) : ($donnees ?? '—') }}</code></small>
                                                             </td>
                                                         </tr>
                                                     @endforeach

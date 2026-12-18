@@ -115,4 +115,22 @@ class ImportTransactionsJobTest extends TestCase
             \App\Models\Alerte::where('type', 'transaction_echouee')->count()
         );
     }
+
+    public function test_import_detail_page_lists_rejected_lines(): void
+    {
+        $fichier = $this->fakeFichierImport('moov_sample.csv');
+        (new ImportTransactionsJob($fichier))->handle();
+
+        // Le même fichier réimporté : chaque ligne est rejetée comme doublon.
+        $fichierDoublon = $fichier->replicate()->fill(['statut' => 'en_cours']);
+        $fichierDoublon->save();
+        (new ImportTransactionsJob($fichierDoublon))->handle();
+
+        $response = $this->actingAs(\App\Models\User::factory()->create())
+            ->get(route('imports.show', $fichierDoublon));
+
+        $response->assertOk();
+        $response->assertSeeInOrder(["Erreurs d'import", '(6)'], false);
+        $response->assertSee('Transaction déjà importée (réf: 10 30 17 0730 01)');
+    }
 }
