@@ -22,3 +22,6 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# Exports des conversations avec Claude Code (restent sur le poste local)
+/docs/CONVERSATION_CLAUDE_*.md
