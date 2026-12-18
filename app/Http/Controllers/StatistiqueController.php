@@ -91,9 +91,9 @@ class StatistiqueController extends Controller
             $query->where('partenaire_id', $partenaire_id);
         }
 
-        $dateSqlFormat = $groupBy === 'month' ? '%Y-%m' : ($groupBy === 'year' ? '%Y' : '%Y-%m-%d');
+        $periodSql = $this->periodeSql($groupBy, $query->getConnection()->getDriverName());
 
-        $evolution = $query->selectRaw("DATE_FORMAT(date_transaction, '{$dateSqlFormat}') as period, SUM(montant_achat) as total, COUNT(*) as count")
+        $evolution = $query->selectRaw("{$periodSql} as period, SUM(montant_achat) as total, COUNT(*) as count")
             ->groupBy('period')
             ->orderBy('period')
             ->get();
@@ -150,5 +150,25 @@ class StatistiqueController extends Controller
             'avg' => $avg,
             'failedCount' => $failedCount,
         ]);
+    }
+
+    /**
+     * Expression SQL qui regroupe date_transaction par jour (Y-m-d), mois (Y-m) ou année (Y).
+     * Le projet tourne en MySQL sur certains postes et en PostgreSQL sur d'autres
+     * (SQLite pour les tests) : chaque moteur a sa propre fonction de formatage.
+     */
+    private function periodeSql(string $groupBy, string $driver): string
+    {
+        $formats = match ($groupBy) {
+            'month' => ['mysql' => '%Y-%m', 'pgsql' => 'YYYY-MM'],
+            'year' => ['mysql' => '%Y', 'pgsql' => 'YYYY'],
+            default => ['mysql' => '%Y-%m-%d', 'pgsql' => 'YYYY-MM-DD'],
+        };
+
+        return match ($driver) {
+            'pgsql' => "TO_CHAR(date_transaction, '{$formats['pgsql']}')",
+            'sqlite' => "strftime('{$formats['mysql']}', date_transaction)",
+            default => "DATE_FORMAT(date_transaction, '{$formats['mysql']}')", // mysql, mariadb
+        };
     }
 }
